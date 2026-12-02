@@ -24,7 +24,7 @@ class ConvertMediaToWebp extends Command
     /**
      * @var string
      */
-    protected $description = 'Dispatch jobs to convert media that is not yet WebP';
+    protected $description = 'Dispatch jobs to convert media that is not yet WebP (videos are skipped)';
 
     /**
      * @var list<class-string>
@@ -52,6 +52,7 @@ class ConvertMediaToWebp extends Command
 
             $query = Media::query()
                 ->where('model_type', $modelType)
+                ->where('collection_name', '!=', config('lunar.media.videos.collection'))
                 ->whereHasMorph('model', [$modelClass])
                 ->where(function ($query): void {
                     $query->where('mime_type', '!=', 'image/webp')

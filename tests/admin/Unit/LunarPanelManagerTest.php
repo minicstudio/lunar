@@ -1,9 +1,12 @@
 <?php
 
+use Livewire\Mechanisms\ComponentRegistry;
 use Lunar\Admin\Filament\Resources\CustomerResource\Pages\ViewCustomer;
 use Lunar\Admin\Filament\Resources\ProductResource\Pages\EditProduct;
 use Lunar\Admin\Filament\Resources\ProductResource\Pages\ListProducts;
+use Lunar\Admin\Filament\Resources\ProductVariantResource\RelationManagers\VariantVideosRelationManager;
 use Lunar\Admin\Support\Facades\LunarPanel;
+use Lunar\Admin\Support\RelationManagers\VideoMediaRelationManager;
 use Lunar\Tests\Admin\Stubs\Filament\Extensions\ExtensionA;
 use Lunar\Tests\Admin\Stubs\Filament\Extensions\ExtensionB;
 use Lunar\Tests\Admin\Unit\Filament\TestCase;
@@ -27,3 +30,12 @@ it('can register multiple extensions at once', function () {
         ->and($panel->getExtensions()[EditProduct::class][0])->toBeInstanceOf(ExtensionA::class)
         ->and($panel->getExtensions()[ListProducts::class])->toHaveCount(0);
 });
+
+it('registers relation managers that only media pages render as Livewire components', function (string $relationManager) {
+    $registry = app(ComponentRegistry::class);
+
+    expect($registry->getClass($registry->getName($relationManager)))->toBe($relationManager);
+})->with([
+    'product videos' => VideoMediaRelationManager::class,
+    'variant videos' => VariantVideosRelationManager::class,
+]);

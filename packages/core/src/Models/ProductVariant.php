@@ -260,11 +260,28 @@ class ProductVariant extends BaseModel implements Contracts\ProductVariant, HasT
      */
     public function images(): BelongsToMany
     {
+        return $this->assignedMedia(config('lunar.media.collection'));
+    }
+
+    /**
+     * Get the product videos assigned to the variant, in pivot position order.
+     */
+    public function videos(): BelongsToMany
+    {
+        return $this->assignedMedia(config('lunar.media.videos.collection'));
+    }
+
+    /**
+     * Product media of one collection assigned to the variant through the MediaProductVariant pivot.
+     */
+    protected function assignedMedia(string $collectionName): BelongsToMany
+    {
         $prefix = config('lunar.database.table_prefix');
 
         return $this->belongsToMany(Media::class, "{$prefix}media_product_variant")
             ->using(MediaProductVariant::class)
             ->withPivot(['primary', 'position'])
+            ->where('collection_name', $collectionName)
             ->orderBy('position')
             ->withTimestamps();
     }
@@ -272,11 +289,14 @@ class ProductVariant extends BaseModel implements Contracts\ProductVariant, HasT
     /**
      * Get the variant primary image, or its first image by pivot position.
      * Fall back to the general media's primary or first image, then to all
-     * product media's primary or first image in product media order.
+     * product images' primary or first image in product media order.
+     * Videos are never the thumbnail.
      */
     public function getThumbnail(): ?Media
     {
-        $productMedia = $this->product->media->sortBy('order_column');
+        $productMedia = $this->product->media
+            ->where('collection_name', config('lunar.media.collection'))
+            ->sortBy('order_column');
         $variantImage = $this->images->firstWhere('pivot.primary', true) ?? $this->images->first();
 
         if ($variantImage) {
@@ -293,27 +313,53 @@ class ProductVariant extends BaseModel implements Contracts\ProductVariant, HasT
     }
 
     /**
-     * Get the general media: the product's media not assigned to any of its variants.
-     *
-     * Uses the variant images when loaded for every variant, otherwise a single pivot query,
-     * so partially loaded variants never lazy load their images one by one.
+     * Get the general media: the product's images not assigned to any of its variants.
      *
      * @return Collection<int, Media>
      */
     public function generalMedia(): Collection
     {
+        return $this->unassignedProductMedia(config('lunar.media.collection'), 'images');
+    }
+
+    /**
+     * Get the general videos: the product's videos not assigned to any of its variants.
+     *
+     * @return Collection<int, Media>
+     */
+    public function generalVideos(): Collection
+    {
+        return $this->unassignedProductMedia(config('lunar.media.videos.collection'), 'videos');
+    }
+
+    /**
+     * Get the product's media of one collection not assigned to any of its variants, in product media order.
+     *
+     * Uses the variant relation when loaded for every variant, otherwise a single pivot query,
+     * so partially loaded variants never lazy load their media one by one.
+     *
+     * @param  string  $collectionName  Media collection to read from the product.
+     * @param  string  $variantRelation  Variant relation holding the assigned media of that collection.
+     * @return Collection<int, Media>
+     */
+    protected function unassignedProductMedia(string $collectionName, string $variantRelation): Collection
+    {
         $product = $this->product;
 
-        $variantImagesLoaded = $product->relationLoaded('variants')
-            && $product->variants->every(fn (ProductVariant $variant) => $variant->relationLoaded('images'));
+        $variantMediaLoaded = $product->relationLoaded('variants')
+            && $product->variants->every(fn (ProductVariant $variant) => $variant->relationLoaded($variantRelation));
 
-        $variantMediaIds = $variantImagesLoaded
-            ? $product->variants->flatMap(fn (ProductVariant $variant) => $variant->images->modelKeys())
+        $variantMediaIds = $variantMediaLoaded
+            ? $product->variants->flatMap(fn (ProductVariant $variant) => $variant->{$variantRelation}->modelKeys())
             : MediaProductVariant::query()
                 ->whereIn('product_variant_id', $product->variants()->select('id'))
                 ->pluck('media_id');
 
-        return $product->media->whereNotIn('id', $variantMediaIds->unique())->sortBy('order_column')->values();
+        return $product->media
+            ->where('collection_name', $collectionName)
+            ->whereNotIn('id', $variantMediaIds->unique())
+            ->sortBy('order_column')
+            ->values();
     }
 
     public function canBeFulfilledAtQuantity(int $quantity): bool

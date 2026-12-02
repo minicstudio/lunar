@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Lunar\Admin\Filament\Resources\ProductVariantResource;
+use Lunar\Admin\Filament\Resources\ProductVariantResource\RelationManagers\VariantVideosRelationManager;
 use Lunar\Admin\Support\Pages\BaseManageRelatedRecords;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -69,6 +70,13 @@ class ManageVariantMedia extends BaseManageRelatedRecords
         return parent::table($table);
     }
 
+    public function getRelationManagers(): array
+    {
+        return [
+            VariantVideosRelationManager::class,
+        ];
+    }
+
     protected function getDefaultTable(Table $table): Table
     {
         return $table
@@ -110,14 +118,14 @@ class ManageVariantMedia extends BaseManageRelatedRecords
                         Shout::make('no_media_available')->content(
                             __('lunarpanel::relationmanagers.medias.all_media_attached')
                         )->visible(
-                            fn (Get $get) => $this->getRecord()->product->media()->count() <= $this->getRecord()->images()->count()
+                            fn (Get $get) => $this->getRecord()->product->images()->count() <= $this->getRecord()->images()->count()
                         ),
                         Select::make('media_id')
                             ->label(__('lunarpanel::relationmanagers.medias.table.file.label'))
                             ->options(function () {
                                 return $this->getRecord()
                                     ->product
-                                    ->media
+                                    ->images
                                     ->filter(fn ($media) => ! $this->getRecord()->images->pluck('id')->contains($media->id))
                                     ->mapWithKeys(function ($media) {
                                         $imageUrl = $media->hasGeneratedConversion('small') ? $media->getUrl('small') : $media->getUrl();
@@ -129,7 +137,7 @@ class ManageVariantMedia extends BaseManageRelatedRecords
                                     });
                             })
                             ->disabled(
-                                fn () => $this->getRecord()->product->media()->count() <= $this->getRecord()->images()->count()
+                                fn () => $this->getRecord()->product->images()->count() <= $this->getRecord()->images()->count()
                             )
                             ->native(false)
                             ->allowHtml()
@@ -138,7 +146,7 @@ class ManageVariantMedia extends BaseManageRelatedRecords
                         Toggle::make('primary')
                             ->label(__('lunarpanel::relationmanagers.medias.table.primary.label'))
                             ->visible(
-                                fn () => $this->getRecord()->product->media()->count() > $this->getRecord()->images()->count()
+                                fn () => $this->getRecord()->product->images()->count() > $this->getRecord()->images()->count()
                             ),
                     ])
                     ->using(function (array $data): Model {

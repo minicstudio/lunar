@@ -104,6 +104,49 @@ return [
             ],
         ],
     ],
+    'videos' => [
+        'title' => 'Filmy',
+        'actions' => [
+            'attach' => [
+                'label' => 'Dołącz film',
+            ],
+            'create' => [
+                'label' => 'Prześlij film',
+            ],
+            'detach' => [
+                'label' => 'Odłącz',
+            ],
+            'view' => [
+                'label' => 'Zobacz',
+            ],
+        ],
+        'form' => [
+            'name' => [
+                'label' => 'Nazwa',
+                'helper_text' => 'Opisuje film dla odwiedzających i czytników ekranu. Przy przesyłaniu generowana jest z niej także nazwa pliku (bez akcentów i znaków specjalnych); bez nazwy – z nazwy produktu.',
+            ],
+            'video' => [
+                'label' => 'Film',
+            ],
+            'poster' => [
+                'label' => 'Obraz okładki',
+                'helper_text' => 'Wyświetlany przed odtworzeniem filmu. JPEG, PNG lub WebP, konwertowany do WebP. Bez okładki wyświetlany jest obraz zastępczy.',
+            ],
+        ],
+        'table' => [
+            'poster' => [
+                'label' => 'Okładka',
+            ],
+            'file' => [
+                'label' => 'Plik',
+            ],
+            'name' => [
+                'label' => 'Nazwa',
+            ],
+        ],
+        'all_videos_attached' => 'Brak filmów produktu do dołączenia',
+        'variant_description' => 'Dołącz filmy produktu do tego wariantu',
+    ],
     'urls' => [
         'title' => 'URL',
         'title_plural' => 'URLe',

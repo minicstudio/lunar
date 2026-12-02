@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Lunar\Exceptions\MissingCurrencyPriceException;
 use Lunar\Facades\Pricing;
@@ -504,4 +505,108 @@ test('variant images fire MediaProductVariant model events when attached, update
     Event::assertDispatched($deletedEvent);
 
     expect($pivot)->toBeInstanceOf(MediaProductVariant::class);
+});
+
+/**
+ * Add a product video named after its role. Videos are never primary in the admin;
+ * $primary lets a test prove that the collection, not the flag, keeps them out of images.
+ */
+function addProductVariantTestVideo(Product $product, string $name, bool $primary = false): Media
+{
+    return $product->addMedia(videoUpload($name.'.mp4'))
+        ->withCustomProperties(['name' => $name, 'primary' => $primary])
+        ->toMediaCollection('videos');
+}
+
+test('getThumbnail never returns a video', function (bool $eagerLoaded) {
+    $product = Product::factory()->create();
+    $variant = ProductVariant::factory()->create(['product_id' => $product->id]);
+    $video = addProductVariantTestVideo($product, 'video', primary: true);
+
+    $variant->videos()->attach($video->id, ['position' => 0, 'primary' => true]);
+
+    $load = fn (): ProductVariant => $eagerLoaded
+        ? ProductVariant::with(['images', 'product.media', 'product.variants.images'])->find($variant->id)
+        : $variant->fresh();
+
+    expect($load()->getThumbnail())->toBeNull()
+        ->and($load()->getThumbnailImage())->toBe('');
+
+    $image = addProductVariantTestImage($product, 'image');
+    $video->updateQuietly(['order_column' => 0]);
+
+    expect($load()->getThumbnail()?->getKey())->toBe($image->id);
+})->with(['lazy loaded' => false, 'eager loaded' => true]);
+
+test('a variant with an attached video and image shows that image', function () {
+    $product = Product::factory()->create();
+    $variant = ProductVariant::factory()->create(['product_id' => $product->id]);
+    $video = addProductVariantTestVideo($product, 'video');
+    $image = addProductVariantTestImage($product, 'image');
+    addProductVariantTestImage($product, 'general', primary: true);
+
+    $variant->videos()->attach($video->id, ['position' => 0, 'primary' => false]);
+    $variant->images()->attach($image->id, ['position' => 1, 'primary' => false]);
+
+    $variant = $variant->fresh();
+
+    expect($variant->images->modelKeys())->toBe([$image->id])
+        ->and($variant->videos->modelKeys())->toBe([$video->id])
+        ->and($variant->getThumbnail()?->getKey())->toBe($image->id);
+});
+
+test('generalMedia leaves out videos', function () {
+    $product = Product::factory()->create();
+    $variant = ProductVariant::factory()->create(['product_id' => $product->id]);
+
+    $video = addProductVariantTestVideo($product, 'video');
+    $image = addProductVariantTestImage($product, 'image');
+    $video->updateQuietly(['order_column' => 0]);
+
+    expect($variant->fresh()->generalMedia()->modelKeys())->toBe([$image->id])
+        ->and(ProductVariant::with('product.variants.images')->find($variant->id)->generalMedia()->modelKeys())
+        ->toBe([$image->id]);
+});
+
+test('videos follow the pivot position and generalVideos leave out videos attached to any variant', function (bool $eagerLoaded) {
+    $product = Product::factory()->create();
+    $variant = ProductVariant::factory()->create(['product_id' => $product->id]);
+    $otherVariant = ProductVariant::factory()->create(['product_id' => $product->id]);
+
+    $videoA = addProductVariantTestVideo($product, 'a');
+    $videoB = addProductVariantTestVideo($product, 'b');
+    $videoC = addProductVariantTestVideo($product, 'c');
+    $videoD = addProductVariantTestVideo($product, 'd');
+    addProductVariantTestImage($product, 'image');
+
+    $variant->videos()->attach([
+        $videoC->id => ['position' => 0, 'primary' => false],
+        $videoA->id => ['position' => 1, 'primary' => false],
+    ]);
+    $otherVariant->videos()->attach($videoB->id, ['position' => 0, 'primary' => false]);
+
+    $variant = $eagerLoaded
+        ? ProductVariant::with(['videos', 'product.media', 'product.variants.videos'])->find($variant->id)
+        : $variant->fresh();
+
+    expect($variant->videos->modelKeys())->toBe([$videoC->id, $videoA->id])
+        ->and($variant->images)->toBeEmpty()
+        ->and($variant->generalVideos()->modelKeys())->toBe([$videoD->id])
+        ->and($product->fresh()->videos->modelKeys())->toEqualCanonicalizing([$videoA->id, $videoB->id, $videoC->id, $videoD->id]);
+})->with(['lazy loaded' => false, 'eager loaded' => true]);
+
+test('generalVideos reads loaded variant videos without extra queries', function () {
+    $product = Product::factory()->create();
+    $variant = ProductVariant::factory()->create(['product_id' => $product->id]);
+    $attached = addProductVariantTestVideo($product, 'attached');
+    $general = addProductVariantTestVideo($product, 'general');
+
+    $variant->videos()->attach($attached->id, ['position' => 0, 'primary' => false]);
+
+    $variant = ProductVariant::with(['product.media', 'product.variants.videos'])->find($variant->id);
+
+    DB::enableQueryLog();
+
+    expect($variant->generalVideos()->modelKeys())->toBe([$general->id])
+        ->and(DB::getQueryLog())->toBeEmpty();
 });

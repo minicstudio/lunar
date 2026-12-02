@@ -45,7 +45,7 @@ use Spatie\MediaLibrary\HasMedia as SpatieHasMedia;
  * @property ?int $brand_id
  * @property int $product_type_id
  * @property string $status
- * @property ?\Illuminate\Support\Carbon $published_at
+ * @property ?Carbon $published_at
  * @property ?\Illuminate\Support\Collection $attribute_data
  * @property ?Carbon $created_at
  * @property ?Carbon $updated_at
@@ -138,6 +138,14 @@ class Product extends BaseModel implements Contracts\Product, HasCustomerGroupAv
     }
 
     /**
+     * Return the product videos relation.
+     */
+    public function videos(): MorphMany
+    {
+        return $this->media()->where('collection_name', config('lunar.media.videos.collection'));
+    }
+
+    /**
      * @return HasMany<ProductVariant>
      */
     public function variants(): HasMany
@@ -161,12 +169,12 @@ class Product extends BaseModel implements Contracts\Product, HasCustomerGroupAv
     }
 
     /**
-     * @return BelongsToMany<\Lunar\Models\Collection, $this>
+     * @return BelongsToMany<CollectionModel, $this>
      */
     public function collections(): BelongsToMany
     {
         return $this->belongsToMany(
-            \Lunar\Models\Collection::modelClass(),
+            CollectionModel::modelClass(),
             config('lunar.database.table_prefix').'collection_product'
         )->withPivot(['position'])->orderByPivot('position')->withTimestamps();
     }

@@ -146,6 +146,49 @@ return [
         'all_media_attached' => 'Nu există imagini de produs disponibile pentru atașare',
         'variant_description' => 'Atașați imaginile produsului la această variantă',
     ],
+    'videos' => [
+        'title' => 'Videoclipuri',
+        'actions' => [
+            'attach' => [
+                'label' => 'Atașează videoclip',
+            ],
+            'create' => [
+                'label' => 'Încarcă videoclip',
+            ],
+            'detach' => [
+                'label' => 'Detașează',
+            ],
+            'view' => [
+                'label' => 'Vezi',
+            ],
+        ],
+        'form' => [
+            'name' => [
+                'label' => 'Nume',
+                'helper_text' => 'Descrie videoclipul pentru vizitatori și cititoarele de ecran. La încărcare, numele fișierului este generat tot din acesta (fără diacritice și caractere speciale); în lipsa lui, din numele produsului.',
+            ],
+            'video' => [
+                'label' => 'Videoclip',
+            ],
+            'poster' => [
+                'label' => 'Imagine de previzualizare',
+                'helper_text' => 'Afișată înainte de redarea videoclipului. JPEG, PNG sau WebP, convertită în WebP. Fără imagine, se afișează un substituent.',
+            ],
+        ],
+        'table' => [
+            'poster' => [
+                'label' => 'Previzualizare',
+            ],
+            'file' => [
+                'label' => 'Fișier',
+            ],
+            'name' => [
+                'label' => 'Nume',
+            ],
+        ],
+        'all_videos_attached' => 'Nu există videoclipuri de produs disponibile pentru atașare',
+        'variant_description' => 'Atașați videoclipurile produsului la această variantă',
+    ],
     'urls' => [
         'title' => 'URL',
         'title_plural' => 'URL-uri',

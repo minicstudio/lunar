@@ -156,6 +156,49 @@ return [
         'all_media_attached' => 'Nincsenek termékképek, amelyeket csatolni lehetne',
         'variant_description' => 'Termékképek csatolása ehhez a változathoz',
     ],
+    'videos' => [
+        'title' => 'Videók',
+        'actions' => [
+            'attach' => [
+                'label' => 'Videó csatolása',
+            ],
+            'create' => [
+                'label' => 'Videó feltöltése',
+            ],
+            'detach' => [
+                'label' => 'Leválasztás',
+            ],
+            'view' => [
+                'label' => 'Megtekintés',
+            ],
+        ],
+        'form' => [
+            'name' => [
+                'label' => 'Név',
+                'helper_text' => 'A videót írja le a látogatóknak és a képernyőolvasóknak. Feltöltéskor a fájlnév is ebből készül (ékezetek és speciális karakterek nélkül); név hiányában a termék nevéből.',
+            ],
+            'video' => [
+                'label' => 'Videó',
+            ],
+            'poster' => [
+                'label' => 'Borítókép',
+                'helper_text' => 'A videó lejátszása előtt jelenik meg. JPEG, PNG vagy WebP, WebP formátumra alakítva. Borítókép nélkül helyettesítő kép látszik.',
+            ],
+        ],
+        'table' => [
+            'poster' => [
+                'label' => 'Borítókép',
+            ],
+            'file' => [
+                'label' => 'Fájl',
+            ],
+            'name' => [
+                'label' => 'Név',
+            ],
+        ],
+        'all_videos_attached' => 'Nincsenek termékvideók, amelyeket csatolni lehetne',
+        'variant_description' => 'Termékvideók csatolása ehhez a változathoz',
+    ],
     'urls' => [
         'title' => 'URL',
         'title_plural' => 'URL-ek',

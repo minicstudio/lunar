@@ -156,6 +156,49 @@ return [
         'all_media_attached' => 'There are no product images available to attach',
         'variant_description' => 'Attach product images to this variant',
     ],
+    'videos' => [
+        'title' => 'Videos',
+        'actions' => [
+            'attach' => [
+                'label' => 'Attach Video',
+            ],
+            'create' => [
+                'label' => 'Upload Video',
+            ],
+            'detach' => [
+                'label' => 'Detach',
+            ],
+            'view' => [
+                'label' => 'View',
+            ],
+        ],
+        'form' => [
+            'name' => [
+                'label' => 'Name',
+                'helper_text' => 'Describes the video for visitors and screen readers. On upload, the file name is generated from it too (accents and special characters removed); without a name, from the product name.',
+            ],
+            'video' => [
+                'label' => 'Video',
+            ],
+            'poster' => [
+                'label' => 'Poster image',
+                'helper_text' => 'Shown before the video plays. JPEG, PNG or WebP, converted to WebP. Without a poster, a placeholder is shown.',
+            ],
+        ],
+        'table' => [
+            'poster' => [
+                'label' => 'Poster',
+            ],
+            'file' => [
+                'label' => 'File',
+            ],
+            'name' => [
+                'label' => 'Name',
+            ],
+        ],
+        'all_videos_attached' => 'There are no product videos available to attach',
+        'variant_description' => 'Attach product videos to this variant',
+    ],
     'urls' => [
         'title' => 'URL',
         'title_plural' => 'URLs',

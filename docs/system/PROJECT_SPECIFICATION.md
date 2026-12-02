@@ -162,6 +162,7 @@ Core service providers are registered in root `composer.json` under Laravel pack
 - Admin management is primarily through `packages/admin/src/Filament/Resources/*`, registered by `Lunar\Admin\LunarPanelManager`.
 - Product availability is not just a status check. `Product::scopeAvailable()` requires customer group visibility/enabled/scheduling, `status = published`, and current storefront channel.
 - Product variants dispatch custom create/update/delete events through `ProductVariant::$dispatchesEvents`.
+- Product media has two collections, registered by `Lunar\Base\ProductMediaDefinitions` (`lunar.media.definitions.product`): `images` and `videos` (the name is `lunar.media.videos.collection`). Videos (MP4 and WebM up to 50 MB by default, `lunar.media.videos`) are stored as uploaded, without transcoding, and are never primary or a thumbnail. A video's optional poster image is stored as its WebP `poster` conversion, written by the admin upload; Spatie never generates it, unless `php-ffmpeg` is installed (it would then create posters from a video frame and overwrite uploaded ones on regeneration). Videos are assigned to variants through the same `media_product_variant` pivot (`ProductVariant::videos()`); `ProductVariant::generalVideos()` returns the product videos assigned to no variant. `ProductVariant::images()`, `getThumbnail()` and `generalMedia()` read only the `images` collection, and `lunar:media:convert-webp` skips videos.
 - Product publishing is customized through `published_at` migrations and product observer/state-listener behavior.
 - Product search indexing is handled through `Lunar\Base\Traits\Searchable`, `ProductIndexer`, Scout, and admin event listeners that call `sync_with_search($model)`.
 
@@ -362,6 +363,7 @@ The fork is materially different from local `upstream/1.x`. A local diff summary
 ### Areas Where Standard Lunar Assumptions Are Unsafe
 
 - Do not assume all upstream discount types are enabled.
+- Do not assume every product media item is an image: product videos are in the `videos` collection. Read images through the `images` collection (`Product::images()`, `getMedia('images')`, `ProductVariant::images()`).
 - Do not assume product availability only depends on product status.
 - Do not assume search uses only Scout indexing; `packages/search` adds separate database/Meilisearch/Typesense query engines.
 - Do not assume shipping is table-rate only; carrier AWB/status/meta workflows are present.
