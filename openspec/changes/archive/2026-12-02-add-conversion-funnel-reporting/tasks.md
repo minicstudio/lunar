@@ -164,7 +164,7 @@
 
 - [x] 6.1 Run `php -d memory_limit=-1 vendor/bin/pest --testsuite analytics` and verify it is fully green.
 - [x] 6.2 Run `vendor/bin/pint --dirty --format agent` on the changed PHP files. Run `vendor/bin/phpstan analyse --memory-limit=-1 --no-progress`, and verify it reports no new errors in `packages/analytics` beyond the known pre-existing ones.
-- [ ] 6.3 On `webshop-demo.test`, which uses this checkout through a path repository:
+- [x] 6.3 On `webshop-demo.test`, which uses this checkout through a path repository:
   - take a lerd `db snapshot`;
   - run `php artisan migrate` through lerd `exec`;
   - verify that `lunar_conversion_events` exists and the `analytics:conversions` permission is present once (`podman exec lerd-mysql mysql -uroot -plerd webshop_demo`).
