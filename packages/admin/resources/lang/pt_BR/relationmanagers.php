@@ -146,6 +146,49 @@ return [
         'all_media_attached' => 'Não há imagens de produtos disponíveis para anexar',
         'variant_description' => 'Anexe imagens de produto a esta variação',
     ],
+    'videos' => [
+        'title' => 'Vídeos',
+        'actions' => [
+            'attach' => [
+                'label' => 'Anexar vídeo',
+            ],
+            'create' => [
+                'label' => 'Enviar vídeo',
+            ],
+            'detach' => [
+                'label' => 'Desanexar',
+            ],
+            'view' => [
+                'label' => 'Ver',
+            ],
+        ],
+        'form' => [
+            'name' => [
+                'label' => 'Nome',
+                'helper_text' => 'Descreve o vídeo para visitantes e leitores de tela. No envio, o nome do arquivo também é gerado a partir dele (sem acentos e caracteres especiais); sem nome, a partir do nome do produto.',
+            ],
+            'video' => [
+                'label' => 'Vídeo',
+            ],
+            'poster' => [
+                'label' => 'Imagem de capa',
+                'helper_text' => 'Exibida antes de o vídeo ser reproduzido. JPEG, PNG ou WebP, convertida para WebP. Sem capa, é exibida uma imagem substituta.',
+            ],
+        ],
+        'table' => [
+            'poster' => [
+                'label' => 'Capa',
+            ],
+            'file' => [
+                'label' => 'Arquivo',
+            ],
+            'name' => [
+                'label' => 'Nome',
+            ],
+        ],
+        'all_videos_attached' => 'Não há vídeos do produto disponíveis para anexar',
+        'variant_description' => 'Anexar vídeos do produto a esta variante',
+    ],
     'urls' => [
         'title' => 'URL',
         'title_plural' => 'URLs',

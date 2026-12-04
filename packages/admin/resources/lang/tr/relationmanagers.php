@@ -146,6 +146,49 @@ return [
         'all_media_attached' => 'Eklenecek ürün görseli yok',
         'variant_description' => 'Bu varyanta ürün görsellerini ekleyin',
     ],
+    'videos' => [
+        'title' => 'Videolar',
+        'actions' => [
+            'attach' => [
+                'label' => 'Video ekle',
+            ],
+            'create' => [
+                'label' => 'Video yükle',
+            ],
+            'detach' => [
+                'label' => 'Ayır',
+            ],
+            'view' => [
+                'label' => 'Görüntüle',
+            ],
+        ],
+        'form' => [
+            'name' => [
+                'label' => 'Ad',
+                'helper_text' => 'Videoyu ziyaretçiler ve ekran okuyucular için tanımlar. Yüklemede dosya adı da bundan oluşturulur (aksan ve özel karakterler olmadan); ad yoksa ürün adından.',
+            ],
+            'video' => [
+                'label' => 'Video',
+            ],
+            'poster' => [
+                'label' => 'Kapak görseli',
+                'helper_text' => 'Video oynatılmadan önce gösterilir. JPEG, PNG veya WebP, WebP\'ye dönüştürülür. Kapak yoksa yer tutucu gösterilir.',
+            ],
+        ],
+        'table' => [
+            'poster' => [
+                'label' => 'Kapak',
+            ],
+            'file' => [
+                'label' => 'Dosya',
+            ],
+            'name' => [
+                'label' => 'Ad',
+            ],
+        ],
+        'all_videos_attached' => 'Eklenebilecek ürün videosu yok',
+        'variant_description' => 'Ürün videolarını bu varyanta ekleyin',
+    ],
     'urls' => [
         'title' => 'URL',
         'title_plural' => 'URL\'ler',

@@ -148,6 +148,49 @@ return [
             ],
         ],
     ],
+    'videos' => [
+        'title' => 'Vídeos',
+        'actions' => [
+            'attach' => [
+                'label' => 'Adjuntar vídeo',
+            ],
+            'create' => [
+                'label' => 'Subir vídeo',
+            ],
+            'detach' => [
+                'label' => 'Desvincular',
+            ],
+            'view' => [
+                'label' => 'Ver',
+            ],
+        ],
+        'form' => [
+            'name' => [
+                'label' => 'Nombre',
+                'helper_text' => 'Describe el vídeo para los visitantes y los lectores de pantalla. Al subirlo, el nombre del archivo también se genera a partir de él (sin acentos ni caracteres especiales); sin nombre, a partir del nombre del producto.',
+            ],
+            'video' => [
+                'label' => 'Vídeo',
+            ],
+            'poster' => [
+                'label' => 'Imagen de portada',
+                'helper_text' => 'Se muestra antes de reproducir el vídeo. JPEG, PNG o WebP, convertida a WebP. Sin portada se muestra una imagen de marcador.',
+            ],
+        ],
+        'table' => [
+            'poster' => [
+                'label' => 'Portada',
+            ],
+            'file' => [
+                'label' => 'Archivo',
+            ],
+            'name' => [
+                'label' => 'Nombre',
+            ],
+        ],
+        'all_videos_attached' => 'No hay vídeos del producto disponibles para adjuntar',
+        'variant_description' => 'Adjuntar vídeos del producto a esta variante',
+    ],
     'urls' => [
         'title' => 'URL',
         'title_plural' => 'URLs',

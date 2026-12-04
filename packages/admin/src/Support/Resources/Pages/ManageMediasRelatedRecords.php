@@ -6,6 +6,7 @@ use Filament\Resources\RelationManagers\RelationGroup;
 use Filament\Support\Facades\FilamentIcon;
 use Lunar\Admin\Support\Pages\BaseManageRelatedRecords;
 use Lunar\Admin\Support\RelationManagers\MediaRelationManager;
+use Lunar\Admin\Support\RelationManagers\VideoMediaRelationManager;
 
 class ManageMediasRelatedRecords extends BaseManageRelatedRecords
 {
@@ -33,7 +34,11 @@ class ManageMediasRelatedRecords extends BaseManageRelatedRecords
         $relationManagers = [];
 
         foreach ($mediaCollections as $mediaCollection) {
-            $relationManagers[] = MediaRelationManager::make([
+            $relationManager = $mediaCollection->name === config('lunar.media.videos.collection')
+                ? VideoMediaRelationManager::class
+                : MediaRelationManager::class;
+
+            $relationManagers[] = $relationManager::make([
                 'mediaCollection' => $mediaCollection->name,
             ]);
         }

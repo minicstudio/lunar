@@ -55,6 +55,7 @@ use Lunar\Admin\Filament\Resources\ProductOptionResource;
 use Lunar\Admin\Filament\Resources\ProductResource;
 use Lunar\Admin\Filament\Resources\ProductTypeResource;
 use Lunar\Admin\Filament\Resources\ProductVariantResource;
+use Lunar\Admin\Filament\Resources\ProductVariantResource\RelationManagers\VariantVideosRelationManager;
 use Lunar\Admin\Filament\Resources\SessionReplayResource;
 use Lunar\Admin\Filament\Resources\StaffResource;
 use Lunar\Admin\Filament\Resources\TagResource;
@@ -72,6 +73,7 @@ use Lunar\Admin\Filament\Widgets\Dashboard\Orders\OrderValuesByStatusChart;
 use Lunar\Admin\Filament\Widgets\Dashboard\Orders\PopularProductsTable;
 use Lunar\Admin\Http\Controllers\DownloadPdfController;
 use Lunar\Admin\Support\Facades\LunarAccessControl;
+use Lunar\Admin\Support\RelationManagers\VideoMediaRelationManager;
 use Minic\LaravelAiAssistant\Filament\AiAssistantPlugin;
 use Packstub\SessionReplay\Models\ReplaySession;
 
@@ -326,6 +328,8 @@ class LunarPanelManager
             ->livewireComponents([
                 OrderItemsTable::class,
                 CollectionTreeView::class,
+                VideoMediaRelationManager::class,
+                VariantVideosRelationManager::class,
             ])
             ->navigationGroups([
                 'Catalog',

@@ -6,6 +6,14 @@ return [
             'images' => 'Изображения',
         ],
     ],
+    'product-media-definitions' => [
+        'collection-titles' => [
+            'videos' => 'Видеоклипове',
+        ],
+        'collection-descriptions' => [
+            'videos' => 'Приети формати: :formats. Максимален размер на файла: :size.',
+        ],
+    ],
     'product-association-types' => [
         'cross-sell' => 'Кръстосана продажба',
         'up-sell' => 'Допълнителна продажба',

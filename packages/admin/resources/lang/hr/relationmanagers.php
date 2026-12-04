@@ -87,6 +87,49 @@ return [
             ],
         ],
     ],
+    'videos' => [
+        'title' => 'Videozapisi',
+        'actions' => [
+            'attach' => [
+                'label' => 'Priloži videozapis',
+            ],
+            'create' => [
+                'label' => 'Učitaj videozapis',
+            ],
+            'detach' => [
+                'label' => 'Odvoji',
+            ],
+            'view' => [
+                'label' => 'Prikaži',
+            ],
+        ],
+        'form' => [
+            'name' => [
+                'label' => 'Naziv',
+                'helper_text' => 'Opisuje videozapis za posjetitelje i čitače zaslona. Pri učitavanju se iz njega generira i naziv datoteke (bez dijakritičkih i posebnih znakova); bez naziva, iz naziva proizvoda.',
+            ],
+            'video' => [
+                'label' => 'Videozapis',
+            ],
+            'poster' => [
+                'label' => 'Naslovna slika',
+                'helper_text' => 'Prikazuje se prije pokretanja videozapisa. JPEG, PNG ili WebP, pretvoreno u WebP. Bez naslovne slike prikazuje se zamjenska slika.',
+            ],
+        ],
+        'table' => [
+            'poster' => [
+                'label' => 'Naslovna slika',
+            ],
+            'file' => [
+                'label' => 'Datoteka',
+            ],
+            'name' => [
+                'label' => 'Naziv',
+            ],
+        ],
+        'all_videos_attached' => 'Nema dostupnih videozapisa proizvoda za prilaganje',
+        'variant_description' => 'Priložite videozapise proizvoda ovoj varijanti',
+    ],
     'urls' => [
         'title' => 'URL',
         'title_plural' => 'URL-ovi',

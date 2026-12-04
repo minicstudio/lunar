@@ -87,21 +87,36 @@ This document outlines the key changes and new features in the Admin, Core, Blog
 - A cart with free shipping charges every shipping option at 0. New runtime cart properties: `freeShippingDiscount` (the recorded discount, coupon first) and `shippingDiscountTotal` (the waived amount). The order shipping line keeps the option price in `unit_price` and stores the waived amount in `discount_total`; `Order::shipping_discount_total` sums it.
 - A shipping-only discount gets a 0 entry in the cart and order discount breakdown, so `markAsUsed()` counts the order as one use and a shipping-only coupon is the order's `appliedCoupon`.
 
+#### ✨ Product videos
+
+- Products get a second media collection, `videos` (`lunar.media.videos.collection`), registered by the new `Lunar\Base\ProductMediaDefinitions` (extends `StandardMediaDefinitions`). The `images` collection and its conversions are unchanged. Videos are MP4 or WebM up to 50 MB by default, stored on the media disk as uploaded, without transcoding.
+- A video can have an optional poster image, stored as its WebP `poster` conversion (`getUrl('poster')`, `hasGeneratedConversion('poster')`). It is never extracted from the video: Spatie only creates it itself if `php-ffmpeg` is installed, which would also overwrite uploaded posters on `media-library:regenerate`.
+- Model API: `Product::videos()`, `ProductVariant::videos()` (the variant's videos in pivot order, through the `media_product_variant` pivot) and `ProductVariant::generalVideos()` (the product videos assigned to no variant, in product order).
+- Admin: the product **Media** page shows a **Videos** table below **Images** (`Lunar\Admin\Support\RelationManagers\VideoMediaRelationManager`). Staff upload a video with a name (default: the product name, also used for the file name as for images) and an optional poster (validated like product images, converted to WebP), edit the name, replace or remove the poster, reorder, open and delete videos. Videos have no Primary toggle. The upload is checked by `Lunar\Admin\Rules\SecureVideoUploadRule` (content type detected from the file, extension, dangerous double extensions, null bytes). Video changes do not dispatch `ModelMediaUpdated`, so Klaviyo does not re-sync the product. Extensions registered for `MediaRelationManager` do not apply to the Videos table.
+- Admin: the variant **Media** page shows a **Videos** table below the variant images (`Lunar\Admin\Filament\Resources\ProductVariantResource\RelationManagers\VariantVideosRelationManager`), to attach product videos (with pivot `primary` false), detach and reorder them. The same video can be attached to several variants. The variant image attach list offers only product images.
+
 #### ⚠️ Behavior changes
 
 - Order split: new orders keep the original order's `traffic_source` meta (`SplitOrder::COPIED_META_KEYS`), written on carts by the analytics package. An original without it gives new orders without it.
 - A 0-value automatic discount (empty or 0 percentage, or a fixed value with no positive amount) no longer hides lower-tier discounts. Products it is limited to now get the next tier's discount in the cart and the catalog.
 - Order split targets and other carts with a `shippingOptionOverride` keep the entered shipping price. Staff can enter 0 on a split target to keep free shipping.
+- `ProductVariant::images()`, `getThumbnail()` and `generalMedia()` read only the `images` collection, so a video is never a variant's image or display image. `lunar:media:convert-webp` skips the `videos` collection.
 
 #### ⚙️ New/modified configs
 
 - `pipelines.cart` in `config/lunar/cart.php` lists the new stage `Lunar\Pipelines\Cart\ApplyDiscountFreeShipping` directly before `CalculateTax`.
 - New `line_match_ignored_meta_keys` in `config/lunar/cart.php` (default `[]`): cart line meta keys that `GetExistingCartLine` leaves out when it compares an add-to-cart's meta with the lines already in the cart (LFP-949). List keys written onto a line after it was added, such as tracking data, so the next add of the same purchasable increases that line instead of creating a duplicate. With the default, matching is unchanged. A missing key in a published config behaves as `[]`.
+- `config/lunar/media.php`: `definitions.product` is `Lunar\Base\ProductMediaDefinitions`. Hosts that map `product` to their own class should extend it (lunar-frontend's `ProductMediaDefinitions` does) to get the `videos` collection.
+- New `videos` block in `config/lunar/media.php`: `collection` (the video media collection name, default `videos`), `max_file_size` (KB, default `51200`), `accepted_file_types` (default `['video/mp4', 'video/webm']`, checked against the detected content type) and `allowed_file_extensions` (default `['mp4', 'webm']`). A published config without the block uses these defaults. A published `videos` block replaces the whole default block, so it must list every key. Changing `collection` after videos were uploaded hides them until their `media.collection_name` is updated.
 
 #### 💻 Host responsibilities
 
 - Add `Lunar\Pipelines\Cart\ApplyDiscountFreeShipping::class` to the published `pipelines.cart` in `config/lunar/cart.php`, directly before `CalculateTax::class` (or before the host's own tax stage), in whatever order `ApplyDiscounts` and `ApplyShipping` run. Without it, free-shipping discounts are recorded and the storefront labels options "FREE", but shipping is charged.
 - The storefront (`lunar-frontend`) labels shipping options and rows from `freeShippingDiscount` and `shippingDiscountTotal`; option prices from `ShippingManifest::getOptions()` are unchanged.
+- Product videos above 12 MB need larger upload limits on the host, otherwise the upload fails with a generic error before the shop's video limit is checked. Raise all of them to at least `lunar.media.videos.max_file_size` (50 MB by default):
+  - Livewire's temporary upload rule, `temporary_file_upload.rules` in `config/livewire.php` (default `['required', 'file', 'max:12288']`, 12 MB; it applies to every admin upload), for example `['required', 'file', 'max:51200']`;
+  - PHP `upload_max_filesize` and `post_max_size` (a little larger than the file);
+  - the web server's request body limit (nginx `client_max_body_size`, Apache `LimitRequestBody`).
 
 ## ⬆️ From 1.15.1 → 2.0.0
 

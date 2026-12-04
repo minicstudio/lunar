@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Config;
 use Lunar\DataTypes\Price;
 use Lunar\DataTypes\ShippingOption;
@@ -60,6 +61,24 @@ function modelsReplaced(): bool
 function setAuthUserConfig(): void
 {
     Config::set('auth.providers.users.model', User::class);
+}
+
+/**
+ * A fake upload of a small video fixture (tests/admin/Stubs/media) that reports the MIME type
+ * detected from its content, as real uploads do; fake uploads otherwise report it from the name.
+ *
+ * @param  string  $fileName  Client file name of the upload.
+ * @param  string|null  $contents  File contents, defaulting to the video fixture matching the extension.
+ */
+function videoUpload(string $fileName = 'clip.mp4', ?string $contents = null): UploadedFile
+{
+    $contents ??= file_get_contents(
+        __DIR__.'/admin/Stubs/media/video.'.strtolower(pathinfo($fileName, PATHINFO_EXTENSION))
+    );
+
+    return UploadedFile::fake()
+        ->createWithContent($fileName, $contents)
+        ->mimeType((new finfo(FILEINFO_MIME_TYPE))->buffer($contents));
 }
 
 function buildCart(array $cartParams = []): Cart

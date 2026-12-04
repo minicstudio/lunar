@@ -148,6 +148,49 @@ return [
             ],
         ],
     ],
+    'videos' => [
+        'title' => 'Video',
+        'actions' => [
+            'attach' => [
+                'label' => 'Đính kèm video',
+            ],
+            'create' => [
+                'label' => 'Tải lên video',
+            ],
+            'detach' => [
+                'label' => 'Gỡ',
+            ],
+            'view' => [
+                'label' => 'Xem',
+            ],
+        ],
+        'form' => [
+            'name' => [
+                'label' => 'Tên',
+                'helper_text' => 'Mô tả video cho khách truy cập và trình đọc màn hình. Khi tải lên, tên tệp cũng được tạo từ đó (bỏ dấu và ký tự đặc biệt); nếu không có tên, từ tên sản phẩm.',
+            ],
+            'video' => [
+                'label' => 'Video',
+            ],
+            'poster' => [
+                'label' => 'Ảnh bìa',
+                'helper_text' => 'Hiển thị trước khi phát video. JPEG, PNG hoặc WebP, được chuyển sang WebP. Không có ảnh bìa thì hiển thị ảnh thay thế.',
+            ],
+        ],
+        'table' => [
+            'poster' => [
+                'label' => 'Ảnh bìa',
+            ],
+            'file' => [
+                'label' => 'Tệp',
+            ],
+            'name' => [
+                'label' => 'Tên',
+            ],
+        ],
+        'all_videos_attached' => 'Không có video sản phẩm nào để đính kèm',
+        'variant_description' => 'Đính kèm video sản phẩm vào biến thể này',
+    ],
     'urls' => [
         'title' => 'Đường dẫn',
         'title_plural' => 'Đường dẫn',

@@ -6,6 +6,14 @@ return [
             'images' => 'Afbeeldingen',
         ],
     ],
+    'product-media-definitions' => [
+        'collection-titles' => [
+            'videos' => 'Video\'s',
+        ],
+        'collection-descriptions' => [
+            'videos' => 'Toegestane formaten: :formats. Maximale bestandsgrootte: :size.',
+        ],
+    ],
     'product-association-types' => [
         'cross-sell' => 'Cross-sell',
         'up-sell' => 'Up-sell',

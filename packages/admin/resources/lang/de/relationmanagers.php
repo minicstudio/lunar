@@ -93,6 +93,49 @@ return [
             ],
         ],
     ],
+    'videos' => [
+        'title' => 'Videos',
+        'actions' => [
+            'attach' => [
+                'label' => 'Video anhängen',
+            ],
+            'create' => [
+                'label' => 'Video hochladen',
+            ],
+            'detach' => [
+                'label' => 'Lösen',
+            ],
+            'view' => [
+                'label' => 'Ansehen',
+            ],
+        ],
+        'form' => [
+            'name' => [
+                'label' => 'Name',
+                'helper_text' => 'Beschreibt das Video für Besucher und Screenreader. Beim Hochladen wird auch der Dateiname daraus erzeugt (ohne Akzente und Sonderzeichen); ohne Namen aus dem Produktnamen.',
+            ],
+            'video' => [
+                'label' => 'Video',
+            ],
+            'poster' => [
+                'label' => 'Vorschaubild',
+                'helper_text' => 'Wird angezeigt, bevor das Video abgespielt wird. JPEG, PNG oder WebP, in WebP umgewandelt. Ohne Vorschaubild wird ein Platzhalter angezeigt.',
+            ],
+        ],
+        'table' => [
+            'poster' => [
+                'label' => 'Vorschaubild',
+            ],
+            'file' => [
+                'label' => 'Datei',
+            ],
+            'name' => [
+                'label' => 'Name',
+            ],
+        ],
+        'all_videos_attached' => 'Es sind keine Produktvideos zum Anhängen verfügbar',
+        'variant_description' => 'Produktvideos an diese Variante anhängen',
+    ],
     'urls' => [
         'title' => 'URL',
         'title_plural' => 'URLs',

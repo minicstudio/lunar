@@ -4,7 +4,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Storage;
-use Lunar\Base\StandardMediaDefinitions;
+use Lunar\Base\ProductMediaDefinitions;
 use Lunar\Facades\ModelManifest;
 use Lunar\Models\Product;
 use Lunar\Tests\Core\Stubs\TestStandardMediaDefinitions;
@@ -27,7 +27,7 @@ test('conversions are loaded', function () {
 
     expect($definitions)->toHaveCount(6);
 
-    expect($definitions['product'])->toEqual(StandardMediaDefinitions::class);
+    expect($definitions['product'])->toEqual(ProductMediaDefinitions::class);
 
     $file = UploadedFile::fake()->image('avatar.jpg');
 

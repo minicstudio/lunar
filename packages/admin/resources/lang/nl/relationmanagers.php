@@ -148,6 +148,49 @@ return [
             ],
         ],
     ],
+    'videos' => [
+        'title' => 'Video\'s',
+        'actions' => [
+            'attach' => [
+                'label' => 'Video koppelen',
+            ],
+            'create' => [
+                'label' => 'Video uploaden',
+            ],
+            'detach' => [
+                'label' => 'Ontkoppelen',
+            ],
+            'view' => [
+                'label' => 'Bekijken',
+            ],
+        ],
+        'form' => [
+            'name' => [
+                'label' => 'Naam',
+                'helper_text' => 'Beschrijft de video voor bezoekers en schermlezers. Bij het uploaden wordt ook de bestandsnaam ervan afgeleid (zonder accenten en speciale tekens); zonder naam van de productnaam.',
+            ],
+            'video' => [
+                'label' => 'Video',
+            ],
+            'poster' => [
+                'label' => 'Posterafbeelding',
+                'helper_text' => 'Wordt getoond voordat de video afspeelt. JPEG, PNG of WebP, omgezet naar WebP. Zonder poster wordt een tijdelijke afbeelding getoond.',
+            ],
+        ],
+        'table' => [
+            'poster' => [
+                'label' => 'Poster',
+            ],
+            'file' => [
+                'label' => 'Bestand',
+            ],
+            'name' => [
+                'label' => 'Naam',
+            ],
+        ],
+        'all_videos_attached' => 'Er zijn geen productvideo\'s beschikbaar om te koppelen',
+        'variant_description' => 'Productvideo\'s aan deze variant koppelen',
+    ],
     'urls' => [
         'title' => 'URL',
         'title_plural' => 'URLs',

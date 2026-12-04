@@ -1,5 +1,6 @@
 <?php
 
+use Lunar\Base\ProductMediaDefinitions;
 use Lunar\Base\StandardMediaDefinitions;
 
 return [
@@ -8,7 +9,7 @@ return [
         'asset' => StandardMediaDefinitions::class,
         'brand' => StandardMediaDefinitions::class,
         'collection' => StandardMediaDefinitions::class,
-        'product' => StandardMediaDefinitions::class,
+        'product' => ProductMediaDefinitions::class,
         'product-option' => StandardMediaDefinitions::class,
         'product-option-value' => StandardMediaDefinitions::class,
     ],
@@ -40,6 +41,34 @@ return [
 
     'allowed_file_extensions' => [
         'jpg', 'jpeg', 'png', 'webp',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Product Video Upload Configuration
+    |--------------------------------------------------------------------------
+    |
+    | The product video collection (ProductMediaDefinitions) and its limits.
+    | Videos are stored as uploaded, without transcoding. Sizes above 12 MB
+    | also need higher Livewire, PHP and web server upload limits. Changing
+    | the collection name hides already uploaded videos until their
+    | `media.collection_name` is updated to the new name.
+    |
+    */
+
+    'videos' => [
+        'collection' => 'videos',
+
+        'max_file_size' => 51200,
+
+        'accepted_file_types' => [
+            'video/mp4',
+            'video/webm',
+        ],
+
+        'allowed_file_extensions' => [
+            'mp4', 'webm',
+        ],
     ],
 
     /*

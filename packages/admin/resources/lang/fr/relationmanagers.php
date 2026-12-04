@@ -148,6 +148,49 @@ return [
             ],
         ],
     ],
+    'videos' => [
+        'title' => 'Vidéos',
+        'actions' => [
+            'attach' => [
+                'label' => 'Associer une vidéo',
+            ],
+            'create' => [
+                'label' => 'Téléverser une vidéo',
+            ],
+            'detach' => [
+                'label' => 'Dissocier',
+            ],
+            'view' => [
+                'label' => 'Voir',
+            ],
+        ],
+        'form' => [
+            'name' => [
+                'label' => 'Nom',
+                'helper_text' => 'Décrit la vidéo pour les visiteurs et les lecteurs d’écran. Au téléversement, le nom du fichier en est aussi tiré (sans accents ni caractères spéciaux) ; sans nom, du nom du produit.',
+            ],
+            'video' => [
+                'label' => 'Vidéo',
+            ],
+            'poster' => [
+                'label' => 'Image d’affiche',
+                'helper_text' => 'Affichée avant la lecture de la vidéo. JPEG, PNG ou WebP, convertie en WebP. Sans affiche, une image de remplacement est affichée.',
+            ],
+        ],
+        'table' => [
+            'poster' => [
+                'label' => 'Affiche',
+            ],
+            'file' => [
+                'label' => 'Fichier',
+            ],
+            'name' => [
+                'label' => 'Nom',
+            ],
+        ],
+        'all_videos_attached' => 'Aucune vidéo du produit n’est disponible à associer',
+        'variant_description' => 'Associer des vidéos du produit à cette variante',
+    ],
     'urls' => [
         'title' => 'URL',
         'title_plural' => 'URLs',

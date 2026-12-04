@@ -6,6 +6,14 @@ return [
             'images' => 'Imagens',
         ],
     ],
+    'product-media-definitions' => [
+        'collection-titles' => [
+            'videos' => 'Vídeos',
+        ],
+        'collection-descriptions' => [
+            'videos' => 'Formatos aceitos: :formats. Tamanho máximo do arquivo: :size.',
+        ],
+    ],
     'product-association-types' => [
         'cross-sell' => 'Venda cruzada',
         'up-sell' => 'Venda adicional',
