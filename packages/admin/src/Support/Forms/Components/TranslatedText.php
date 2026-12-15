@@ -48,6 +48,10 @@ class TranslatedText extends TextInput
     {
         parent::setUp();
 
+        // TextInput's built-in rules (text-only state since Filament 4.17, numeric, integer) expect one scalar value,
+        // but this field's state is an array of translations. The per-language child fields apply them instead.
+        $this->rules = [];
+
         $this->languages = Language::orderBy('default', 'desc')->get();
 
         $this->default(static function (TranslatedText $component): array {
