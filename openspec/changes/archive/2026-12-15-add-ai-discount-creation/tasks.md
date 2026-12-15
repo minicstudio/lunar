@@ -140,7 +140,7 @@ Run tests with `php -d memory_limit=-1 vendor/bin/pest <path>`. The new tests li
   ```
 
   Run `vendor/bin/pint --test` on the changed paths and `vendor/bin/phpstan analyse --memory-limit=-1 --no-progress`. Verify the tests are green, Pint is clean, and PHPStan has no new errors beyond the known pre-existing ones.
-- [ ] 5.3 End-to-end check on `webshop-demo.test`, which loads the local monorepo, laravel-ai-assistant and lunar-frontend:
+- [x] 5.3 End-to-end check on `webshop-demo.test`, which loads the local monorepo, laravel-ai-assistant and lunar-frontend:
   1. Publish the package migrations and run `migrate` on webshop-demo (lerd `exec`), and turn the switch on: on the settings page, or with tinker `AiAssistantSettings::instance()->update(['write_tools_enabled' => true])`. Then, in the chat, ask for "15% off the <existing collection> until the end of next month, coupon TEST15".
   2. Drive the worker with lerd `exec` artisan `queue:work --stop-when-empty`.
   3. Click Approve on the summary, and drive the worker again.

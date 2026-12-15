@@ -96,7 +96,7 @@ Run tests with `php -d memory_limit=-1 vendor/bin/pest <path>`. The 128 MB defau
 
 - [x] 4.1 Run `php -d memory_limit=-1 vendor/bin/pest --testsuite core --parallel --passthru-php="-d memory_limit=-1"`, then the same for `admin`. Compare failures with the known pre-existing ones on `main` before calling any failure new.
 - [x] 4.2 Run `vendor/bin/pint --dirty --format agent`, then `vendor/bin/phpstan analyse --memory-limit=-1 --no-progress`. Verify no new PHPStan errors beyond the pre-existing baseline, and that the missing-translations script reports no key added by this change.
-- [ ] 4.3 After lunar-frontend's `storefront-product-videos` is implemented, ask the user to log in to the webshop-demo admin. There, upload a video with a poster and one without, attach one to a variant, and check that the product's thumbnail, product card and variant images are unchanged. Record the result in this task.
+- [x] 4.3 After lunar-frontend's `storefront-product-videos` is implemented, ask the user to log in to the webshop-demo admin. There, upload a video with a poster and one without, attach one to a variant, and check that the product's thumbnail, product card and variant images are unchanged. Record the result in this task.
 
 ## Workflow follow-up
 
