@@ -91,6 +91,10 @@ return [
         'name' => [
             'label' => 'Naam',
         ],
+        'created_by_ai' => [
+            'label' => 'Aangemaakt door AI',
+            'badge' => 'AI',
+        ],
         'status' => [
             'label' => 'Status',
             Discount::ACTIVE => [
@@ -334,6 +338,21 @@ return [
                     ],
                 ],
             ],
+        ],
+    ],
+    'ai_tool' => [
+        'label' => 'Korting aanmaken',
+        'summary' => [
+            'default' => 'standaard',
+            'none' => 'Geen',
+            'unlimited' => 'Onbeperkt',
+            'starts_at' => 'Begint',
+            'ends_at' => 'Eindigt',
+            'when_created' => 'Bij aanmaken',
+            'no_end' => 'Geen einde',
+            'all_customers' => 'Alle klanten',
+            'limitations' => 'Beperkingen',
+            'exclusions' => 'Uitsluitingen',
         ],
     ],
 ];

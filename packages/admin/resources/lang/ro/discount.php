@@ -113,6 +113,10 @@ return [
         'name' => [
             'label' => 'Nume',
         ],
+        'created_by_ai' => [
+            'label' => 'Creată de AI',
+            'badge' => 'AI',
+        ],
         'status' => [
             'label' => 'Stare',
             Discount::ACTIVE => [
@@ -376,6 +380,21 @@ return [
                     ],
                 ],
             ],
+        ],
+    ],
+    'ai_tool' => [
+        'label' => 'Creare reducere',
+        'summary' => [
+            'default' => 'implicit',
+            'none' => 'Fără',
+            'unlimited' => 'Nelimitat',
+            'starts_at' => 'Începe',
+            'ends_at' => 'Se termină',
+            'when_created' => 'La creare',
+            'no_end' => 'Fără sfârșit',
+            'all_customers' => 'Toți clienții',
+            'limitations' => 'Limitări',
+            'exclusions' => 'Excluderi',
         ],
     ],
 ];

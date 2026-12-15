@@ -91,6 +91,10 @@ return [
         'name' => [
             'label' => 'Name',
         ],
+        'created_by_ai' => [
+            'label' => 'ایجادشده با هوش مصنوعی',
+            'badge' => 'AI',
+        ],
         'status' => [
             'label' => 'Status',
             Discount::ACTIVE => [
@@ -368,6 +372,21 @@ return [
                     ],
                 ],
             ],
+        ],
+    ],
+    'ai_tool' => [
+        'label' => 'ایجاد تخفیف',
+        'summary' => [
+            'default' => 'پیش‌فرض',
+            'none' => 'هیچ',
+            'unlimited' => 'نامحدود',
+            'starts_at' => 'شروع',
+            'ends_at' => 'پایان',
+            'when_created' => 'هنگام ایجاد',
+            'no_end' => 'بدون پایان',
+            'all_customers' => 'همه مشتریان',
+            'limitations' => 'محدودیت‌ها',
+            'exclusions' => 'استثناها',
         ],
     ],
 ];

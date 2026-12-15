@@ -85,6 +85,10 @@ return [
         'name' => [
             'label' => 'Naziv',
         ],
+        'created_by_ai' => [
+            'label' => 'Izradila umjetna inteligencija',
+            'badge' => 'AI',
+        ],
         'status' => [
             'label' => 'Status',
             Discount::ACTIVE => [
@@ -325,6 +329,21 @@ return [
                     ],
                 ],
             ],
+        ],
+    ],
+    'ai_tool' => [
+        'label' => 'Izradi popust',
+        'summary' => [
+            'default' => 'zadano',
+            'none' => 'Nema',
+            'unlimited' => 'Neograničeno',
+            'starts_at' => 'Početak',
+            'ends_at' => 'Kraj',
+            'when_created' => 'Pri izradi',
+            'no_end' => 'Bez kraja',
+            'all_customers' => 'Svi kupci',
+            'limitations' => 'Ograničenja',
+            'exclusions' => 'Isključenja',
         ],
     ],
 ];

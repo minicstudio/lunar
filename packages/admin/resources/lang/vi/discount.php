@@ -91,6 +91,10 @@ return [
         'name' => [
             'label' => 'Tên',
         ],
+        'created_by_ai' => [
+            'label' => 'Được tạo bởi AI',
+            'badge' => 'AI',
+        ],
         'status' => [
             'label' => 'Trạng thái',
             Discount::ACTIVE => [
@@ -334,6 +338,21 @@ return [
                     ],
                 ],
             ],
+        ],
+    ],
+    'ai_tool' => [
+        'label' => 'Tạo giảm giá',
+        'summary' => [
+            'default' => 'mặc định',
+            'none' => 'Không có',
+            'unlimited' => 'Không giới hạn',
+            'starts_at' => 'Bắt đầu',
+            'ends_at' => 'Kết thúc',
+            'when_created' => 'Khi tạo',
+            'no_end' => 'Không có ngày kết thúc',
+            'all_customers' => 'Tất cả khách hàng',
+            'limitations' => 'Giới hạn',
+            'exclusions' => 'Loại trừ',
         ],
     ],
 ];

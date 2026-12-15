@@ -2,12 +2,6 @@
 
 namespace Lunar\Admin\Filament\Pages;
 
-use Filament\Panel;
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Support\Enums\Width;
-use Filament\Schemas\Components\Component;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
@@ -23,6 +17,13 @@ use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Panel;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -44,9 +45,9 @@ class AiAssistantSettingsPage extends Page implements HasActions, HasForms
     use InteractsWithActions;
     use InteractsWithForms;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-cog-6-tooth';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cog-6-tooth';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'AI Assistant';
+    protected static string|\UnitEnum|null $navigationGroup = 'AI Assistant';
 
     protected static ?string $navigationLabel = 'AI Assistant Settings';
 
@@ -118,7 +119,7 @@ class AiAssistantSettingsPage extends Page implements HasActions, HasForms
     /**
      * Defines the form schema (provider, model, persona, chat appearance, tools).
      *
-     * @param Schema $schema The form to configure.
+     * @param  Schema  $schema  The form to configure.
      * @return Schema The configured form.
      */
     public function form(Schema $schema): Schema
@@ -230,18 +231,37 @@ class AiAssistantSettingsPage extends Page implements HasActions, HasForms
         $options = collect($tools)->mapWithKeys(fn ($t) => [$t->name() => $t->label()])->all();
 
         $schema = [
-            CheckboxList::make('enabled_tools')
-                ->label(__('Enabled package tools'))
-                ->options($options)
-                ->columns(2)
-                ->live(),
-            Placeholder::make('tool_dependency_hint')
-                ->content(fn ($get) => $this->getToolDependencyHint($get('enabled_tools'), $tools))
-                ->visible(fn ($get) => $this->getToolDependencyHint($get('enabled_tools'), $tools) !== ''),
-            CheckboxList::make('enabled_provider_tools')
-                ->label(__('Enabled provider tools'))
-                ->options(fn ($get) => $this->getProviderToolOptionsForProvider($get('provider')))
-                ->columns(2),
+            Fieldset::make(__('Enabled package tools'))
+                ->schema([
+                    CheckboxList::make('enabled_tools')
+                        ->label(__('Enabled package tools'))
+                        ->hiddenLabel()
+                        ->options($options)
+                        ->columns(2)
+                        ->live(),
+                    Placeholder::make('tool_dependency_hint')
+                        ->content(fn ($get) => $this->getToolDependencyHint($get('enabled_tools'), $tools))
+                        ->visible(fn ($get) => $this->getToolDependencyHint($get('enabled_tools'), $tools) !== ''),
+                ])
+                ->columns(1),
+            Fieldset::make(__('Enabled provider tools'))
+                ->schema([
+                    CheckboxList::make('enabled_provider_tools')
+                        ->label(__('Enabled provider tools'))
+                        ->hiddenLabel()
+                        ->options(fn ($get) => $this->getProviderToolOptionsForProvider($get('provider')))
+                        ->columns(2),
+                ])
+                ->columns(1)
+                ->visible(fn (Get $get): bool => $this->getProviderToolOptionsForProvider($get('provider')) !== []),
+            Fieldset::make(__('Changes'))
+                ->schema([
+                    Toggle::make('write_tools_enabled')
+                        ->label(__('Allow the assistant to make changes'))
+                        ->helperText(__('Lets the assistant use tools that change data. Each change still needs the approval of the user in the chat.')),
+                ])
+                ->columns(1)
+                ->visible(fn (): bool => $registry->hasWriteTools()),
         ];
 
         foreach ($tools as $tool) {

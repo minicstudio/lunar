@@ -79,6 +79,18 @@ This document outlines the key changes and new features in the Admin, Core, Blog
 - `php artisan vendor:publish --tag="lunar.feedback.config"`
 - `php artisan vendor:publish --tag="lunar.feedback.migrations"`
 
+### Admin Package
+
+#### ✨ AI assistant creates discounts
+
+- The admin AI assistant gets a `create_discount` write tool (`Lunar\Admin\Support\AiAssistant\Tools\CreateDiscount\CreateDiscountTool`). It needs the write tools release of `minic/laravel-ai-assistant` and stays off until an administrator turns on **Allow the assistant to make changes** on the AI Assistant settings page. It is offered to staff with `sales:manage-discounts` (administrators always) and creates a discount only after the staff member approves its summary in the chat. Every call writes an `ai-assistant` activity log entry. See `docs/ai-assistant.md`.
+- Discounts it creates get the new `lunar_discounts.created_by_ai` column (boolean, default false, cast on `Discount`), and the admin discount list shows a sortable **AI** badge column for them.
+
+#### 💻 Host responsibilities
+
+- Run `php artisan migrate` to add `lunar_discounts.created_by_ai`.
+- Republish the AI assistant package migrations and run them (`php artisan vendor:publish --tag=laravel-ai-assistant-migrations`, then `php artisan migrate`) to add `ai_assistant_settings.write_tools_enabled`. Without the column, saving the AI Assistant settings page fails.
+
 ### Core Package
 
 #### ✨ Free shipping discounts

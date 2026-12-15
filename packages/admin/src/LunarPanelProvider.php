@@ -35,10 +35,13 @@ use Lunar\Admin\Filament\Resources\SessionReplayResource;
 use Lunar\Admin\Listeners\FilamentUpgradedListener;
 use Lunar\Admin\Models\Staff;
 use Lunar\Admin\Support\ActivityLog\Manifest as ActivityLogManifest;
+use Lunar\Admin\Support\AiAssistant\Tools\CreateDiscount\CreateDiscountTool;
 use Lunar\Admin\Support\Forms\AttributeData;
 use Lunar\Admin\Support\Orders\OrderInvoicePdf;
 use Lunar\Admin\Support\SessionReplayWatching;
 use Lunar\Admin\Support\Synthesizers\PriceSynth;
+use Minic\LaravelAiAssistant\Contracts\WriteToolInterface;
+use Minic\LaravelAiAssistant\Support\ToolRegistry;
 use Packstub\SessionReplay\Facades\SessionReplay;
 use Packstub\SessionReplay\Models\ReplaySession;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
@@ -136,7 +139,25 @@ class LunarPanelProvider extends ServiceProvider
         $this->registerStateListeners();
         $this->registerLunarSynthesizer();
         $this->registerViewComposers();
+        $this->registerAiAssistantTools();
         // $this->registerUpgradedListener();
+    }
+
+    /**
+     * Give the AI assistant the create_discount tool, when the installed laravel-ai-assistant
+     * supports write tools. The tool is added once the assistant's tool registry is first
+     * resolved, so requests that never use the assistant do not build it.
+     */
+    protected function registerAiAssistantTools(): void
+    {
+        if (! interface_exists(WriteToolInterface::class)) {
+            return;
+        }
+
+        $this->callAfterResolving(
+            ToolRegistry::class,
+            fn (ToolRegistry $registry) => $registry->register($this->app->make(CreateDiscountTool::class)),
+        );
     }
 
     /**

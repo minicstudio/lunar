@@ -90,6 +90,7 @@ Tax **amounts** on carts are computed later in `CalculateTax` via `TaxManager` /
 | **Limitations** | `discountables` (product/variant), `collections`, `brands` with pivot `type` (`condition`, `limitation`, `exclusion`) |
 | **Audience** | `HasChannels`, `HasCustomerGroups`, optional `customers` relation |
 | **Status attribute** | Computed: `active`, `pending`, `expired`, `scheduled` |
+| **`created_by_ai`** | True for discounts the admin AI assistant created ([ai-assistant.md](../ai-assistant.md)); shown as the AI badge in the admin list, ignored by discount logic |
 
 ### Enabled discount types (fork)
 

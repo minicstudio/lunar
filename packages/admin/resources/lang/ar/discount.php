@@ -91,6 +91,10 @@ return [
         'name' => [
             'label' => 'الاسم',
         ],
+        'created_by_ai' => [
+            'label' => 'أنشئ بالذكاء الاصطناعي',
+            'badge' => 'AI',
+        ],
         'status' => [
             'label' => 'الحالة',
             Discount::ACTIVE => [
@@ -368,6 +372,21 @@ return [
                     ],
                 ],
             ],
+        ],
+    ],
+    'ai_tool' => [
+        'label' => 'إنشاء خصم',
+        'summary' => [
+            'default' => 'افتراضي',
+            'none' => 'لا يوجد',
+            'unlimited' => 'غير محدود',
+            'starts_at' => 'يبدأ',
+            'ends_at' => 'ينتهي',
+            'when_created' => 'عند الإنشاء',
+            'no_end' => 'بلا نهاية',
+            'all_customers' => 'جميع العملاء',
+            'limitations' => 'القيود',
+            'exclusions' => 'الاستثناءات',
         ],
     ],
 ];

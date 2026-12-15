@@ -91,6 +91,10 @@ return [
         'name' => [
             'label' => 'Име',
         ],
+        'created_by_ai' => [
+            'label' => 'Създадено от ИИ',
+            'badge' => 'ИИ',
+        ],
         'status' => [
             'label' => 'Статус',
             Discount::ACTIVE => [
@@ -368,6 +372,21 @@ return [
                     ],
                 ],
             ],
+        ],
+    ],
+    'ai_tool' => [
+        'label' => 'Създаване на отстъпка',
+        'summary' => [
+            'default' => 'по подразбиране',
+            'none' => 'Няма',
+            'unlimited' => 'Неограничено',
+            'starts_at' => 'Начало',
+            'ends_at' => 'Край',
+            'when_created' => 'При създаване',
+            'no_end' => 'Без край',
+            'all_customers' => 'Всички клиенти',
+            'limitations' => 'Ограничения',
+            'exclusions' => 'Изключения',
         ],
     ],
 ];
