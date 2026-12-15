@@ -33,3 +33,14 @@ it('can create a discount', function () {
         'type' => AdvancedAmountOff::class,
     ])->assertHasNoErrors();
 });
+
+it('shows the AI badge only for discounts the assistant created, and sorts them first', function () {
+    $manual = Discount::factory()->create(['name' => 'Manual']);
+    $fromChat = Discount::factory()->create(['name' => 'From chat', 'created_by_ai' => true]);
+
+    Livewire::test(ListDiscounts::class)
+        ->assertTableColumnStateSet('created_by_ai', 'AI', $fromChat)
+        ->assertTableColumnStateSet('created_by_ai', '', $manual)
+        ->sortTable('created_by_ai', 'desc')
+        ->assertCanSeeTableRecords([$fromChat, $manual], inOrder: true);
+});

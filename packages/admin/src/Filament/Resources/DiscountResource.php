@@ -427,6 +427,12 @@ class DiscountResource extends BaseResource
                 ->searchable()
                 ->sortable()
                 ->toggleable(),
+            TextColumn::make('created_by_ai')
+                ->label(__('lunarpanel::discount.table.created_by_ai.label'))
+                ->badge()
+                ->state(fn (Discount $record): string => $record->created_by_ai ? __('lunarpanel::discount.table.created_by_ai.badge') : '')
+                ->sortable()
+                ->toggleable(),
             TextColumn::make('type')
                 ->formatStateUsing(function ($state) {
                     return (new $state)->getName();

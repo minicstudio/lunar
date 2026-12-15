@@ -4,7 +4,6 @@ namespace Lunar\Admin\Support\Resources;
 
 use Filament\Facades\Filament;
 use Filament\Resources\Resource;
-use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
@@ -18,8 +17,6 @@ use Lunar\Base\Traits\Searchable;
 use Lunar\FieldTypes\TranslatedText;
 use Lunar\Models\Attribute;
 use ReflectionClass;
-
-use function Filament\Support\generate_search_term_expression;
 
 class BaseResource extends Resource
 {
@@ -88,11 +85,6 @@ class BaseResource extends Resource
                 ->whereIn('id', $ids)
                 ->orderBySequence($ids);
         } else {
-            /** @var Connection $databaseConnection */
-            $databaseConnection = $query->getConnection();
-
-            $search = generate_search_term_expression($search, static::isGlobalSearchForcedCaseInsensitive(), $databaseConnection);
-
             foreach (explode(' ', $search) as $searchWord) {
                 $query->where(function (Builder $query) use ($searchWord) {
                     $isFirst = true;

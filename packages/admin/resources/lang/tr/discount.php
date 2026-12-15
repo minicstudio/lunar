@@ -91,6 +91,10 @@ return [
         'name' => [
             'label' => 'Ad',
         ],
+        'created_by_ai' => [
+            'label' => 'Yapay zekâ tarafından oluşturuldu',
+            'badge' => 'YZ',
+        ],
         'status' => [
             'label' => 'Durum',
             Discount::ACTIVE => [
@@ -354,6 +358,21 @@ return [
                     ],
                 ],
             ],
+        ],
+    ],
+    'ai_tool' => [
+        'label' => 'İndirim oluştur',
+        'summary' => [
+            'default' => 'varsayılan',
+            'none' => 'Yok',
+            'unlimited' => 'Sınırsız',
+            'starts_at' => 'Başlangıç',
+            'ends_at' => 'Bitiş',
+            'when_created' => 'Oluşturulduğunda',
+            'no_end' => 'Bitiş yok',
+            'all_customers' => 'Tüm müşteriler',
+            'limitations' => 'Sınırlamalar',
+            'exclusions' => 'Hariç tutulanlar',
         ],
     ],
 ];

@@ -91,6 +91,10 @@ return [
         'name' => [
             'label' => 'Нэр',
         ],
+        'created_by_ai' => [
+            'label' => 'Хиймэл оюун ухаанаар үүсгэсэн',
+            'badge' => 'AI',
+        ],
         'status' => [
             'label' => 'Статус',
             Discount::ACTIVE => [
@@ -368,6 +372,21 @@ return [
                     ],
                 ],
             ],
+        ],
+    ],
+    'ai_tool' => [
+        'label' => 'Хөнгөлөлт үүсгэх',
+        'summary' => [
+            'default' => 'үндсэн',
+            'none' => 'Байхгүй',
+            'unlimited' => 'Хязгааргүй',
+            'starts_at' => 'Эхлэх',
+            'ends_at' => 'Дуусах',
+            'when_created' => 'Үүсгэх үед',
+            'no_end' => 'Дуусах хугацаагүй',
+            'all_customers' => 'Бүх харилцагч',
+            'limitations' => 'Хязгаарлалтууд',
+            'exclusions' => 'Хасалтууд',
         ],
     ],
 ];

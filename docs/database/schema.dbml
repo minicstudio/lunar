@@ -767,6 +767,7 @@ Table "lunar_discounts" {
   "stop" tinyint(1) [not null, default: '0']
   "restriction" varchar(255)
   "data" json
+  "created_by_ai" tinyint(1) [not null, default: '0']
   "created_at" timestamp
   "updated_at" timestamp
 

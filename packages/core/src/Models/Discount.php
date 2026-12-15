@@ -33,6 +33,7 @@ use Lunar\Events\DiscountUpdatedEvent;
  * @property int $priority
  * @property bool $stop
  * @property ?array $data
+ * @property bool $created_by_ai
  * @property ?Carbon $created_at
  * @property ?Carbon $updated_at
  */
@@ -64,6 +65,7 @@ class Discount extends BaseModel implements Contracts\Discount
         'ends_at' => 'datetime',
         'data' => 'array',
         'coupon' => CouponString::class,
+        'created_by_ai' => 'boolean',
     ];
 
     /**

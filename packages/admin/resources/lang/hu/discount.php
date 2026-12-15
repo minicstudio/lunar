@@ -113,6 +113,10 @@ return [
         'name' => [
             'label' => 'Név',
         ],
+        'created_by_ai' => [
+            'label' => 'MI által létrehozva',
+            'badge' => 'MI',
+        ],
         'status' => [
             'label' => 'Státusz',
             Discount::ACTIVE => [
@@ -468,6 +472,21 @@ return [
                     ],
                 ],
             ],
+        ],
+    ],
+    'ai_tool' => [
+        'label' => 'Kedvezmény létrehozása',
+        'summary' => [
+            'default' => 'alapértelmezett',
+            'none' => 'Nincs',
+            'unlimited' => 'Korlátlan',
+            'starts_at' => 'Kezdete',
+            'ends_at' => 'Vége',
+            'when_created' => 'Létrehozáskor',
+            'no_end' => 'Nincs vége',
+            'all_customers' => 'Minden vásárló',
+            'limitations' => 'Korlátozások',
+            'exclusions' => 'Kizárások',
         ],
     ],
 ];

@@ -91,6 +91,10 @@ return [
         'name' => [
             'label' => 'Nombre',
         ],
+        'created_by_ai' => [
+            'label' => 'Creado por IA',
+            'badge' => 'IA',
+        ],
         'status' => [
             'label' => 'Estado',
             Discount::ACTIVE => [
@@ -334,6 +338,21 @@ return [
                     ],
                 ],
             ],
+        ],
+    ],
+    'ai_tool' => [
+        'label' => 'Crear descuento',
+        'summary' => [
+            'default' => 'predeterminado',
+            'none' => 'Ninguno',
+            'unlimited' => 'Ilimitado',
+            'starts_at' => 'Inicio',
+            'ends_at' => 'Fin',
+            'when_created' => 'Al crearse',
+            'no_end' => 'Sin fin',
+            'all_customers' => 'Todos los clientes',
+            'limitations' => 'Limitaciones',
+            'exclusions' => 'Exclusiones',
         ],
     ],
 ];

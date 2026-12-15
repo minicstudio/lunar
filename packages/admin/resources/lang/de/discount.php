@@ -85,6 +85,10 @@ return [
         'name' => [
             'label' => 'Name',
         ],
+        'created_by_ai' => [
+            'label' => 'Von KI erstellt',
+            'badge' => 'KI',
+        ],
         'status' => [
             'label' => 'Status',
             Discount::ACTIVE => [
@@ -325,6 +329,21 @@ return [
                     ],
                 ],
             ],
+        ],
+    ],
+    'ai_tool' => [
+        'label' => 'Rabatt erstellen',
+        'summary' => [
+            'default' => 'Standard',
+            'none' => 'Keine',
+            'unlimited' => 'Unbegrenzt',
+            'starts_at' => 'Beginn',
+            'ends_at' => 'Ende',
+            'when_created' => 'Bei Erstellung',
+            'no_end' => 'Kein Ende',
+            'all_customers' => 'Alle Kunden',
+            'limitations' => 'Einschränkungen',
+            'exclusions' => 'Ausschlüsse',
         ],
     ],
 ];
