@@ -34,11 +34,11 @@ use Throwable;
  * Writes one product group in one transaction: looks the variants up again
  * with a lock, restores a trashed product, creates or updates the product
  * with only its mapped, non-empty fields, adds its categories and the
- * additional collections without removing any, sets its URL slugs
- * (`ProductUrls`), attaches options, creates or updates the variants and
- * their base price without touching the compare price, and adds each variant
- * to its decided discount. Nothing is deleted. Search syncing is off while
- * writing.
+ * additional collections with their ancestors without removing any, sets its
+ * URL slugs (`ProductUrls`), attaches options, creates or updates the
+ * variants and their base price without touching the compare price, and adds
+ * each variant to its decided discount. Nothing is deleted. Search syncing is
+ * off while writing.
  */
 class ProductUpserter
 {
@@ -315,7 +315,12 @@ class ProductUpserter
             $product->save();
         }
 
-        $collectionIds = array_values(array_unique([...$this->collectionIds($values, $context), ...$context->additionalCollectionIds]));
+        // Each collection brings its ancestors, so the product is also listed in the parent categories.
+        $collectionIds = collect([...$this->collectionIds($values, $context), ...$context->additionalCollectionIds])
+            ->flatMap(fn (int $id): array => [$id, ...($context->collectionAncestors[$id] ?? [])])
+            ->unique()
+            ->values()
+            ->all();
 
         // Without pivot data, memberships the product already has keep their position.
         if ($collectionIds !== []) {
