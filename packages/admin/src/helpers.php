@@ -10,8 +10,8 @@ use Lunar\Models\Address;
 use Lunar\Models\Attribute;
 use Lunar\Models\ProductVariant;
 
-use function Filament\Support\generate_search_column_expression;
-use function Filament\Support\generate_search_term_expression;
+use function Filament\Support\apply_search_constraint;
+use function Filament\Support\generate_search_pattern;
 
 if (! function_exists('price')) {
     function price($value, $currency, $unitQty = 1)
@@ -95,12 +95,8 @@ if (! function_exists('get_search_builder')) {
             /** @var Connection $databaseConnection */
             $databaseConnection = $query->getConnection();
 
-            $search = generate_search_term_expression($search, true, $databaseConnection);
-
-            $isForcedCaseInsensitive = true;
-
             foreach (explode(' ', $search) as $searchWord) {
-                $query->where(function (Builder $query) use ($model, $searchWord, $isForcedCaseInsensitive, $databaseConnection) {
+                $query->where(function (Builder $query) use ($model, $searchWord, $databaseConnection) {
                     $attributes = Attribute::whereAttributeType($model::morphName())
                         ->whereSearchable(true)
                         ->get();
@@ -116,12 +112,12 @@ if (! function_exists('get_search_builder')) {
                     $isFirst = true;
 
                     foreach ($searchableAttributes as $searchAttribute) {
-                        $whereClause = $isFirst ? 'where' : 'orWhere';
-
-                        $query->{$whereClause}(
-                            generate_search_column_expression($query->qualifyColumn($searchAttribute), $isForcedCaseInsensitive, $databaseConnection),
-                            'like',
-                            "%{$searchWord}%",
+                        apply_search_constraint(
+                            $query,
+                            $query->qualifyColumn($searchAttribute),
+                            generate_search_pattern($searchWord, hasLeadingWildcard: true, hasTrailingWildcard: true, databaseConnection: $databaseConnection),
+                            $isFirst ? 'and' : 'or',
+                            isSearchForcedCaseInsensitive: true,
                         );
 
                         $isFirst = false;
