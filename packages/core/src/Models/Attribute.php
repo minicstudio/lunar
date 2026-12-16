@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Lunar\Base\BaseModel;
 use Lunar\Base\Traits\HasMacros;
 use Lunar\Base\Traits\HasTranslations;
@@ -25,7 +26,7 @@ use Lunar\Facades\DB;
  * @property string $type
  * @property bool $required
  * @property ?string $default_value
- * @property string $configuration
+ * @property Collection<string, mixed>|array<string, mixed>|null $configuration
  * @property bool $system
  * @property string $validation_rules
  * @property bool $filterable

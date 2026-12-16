@@ -14,6 +14,7 @@ use Lunar\Base\Casts\Price;
 use Lunar\Base\Casts\TaxBreakdown;
 use Lunar\Base\Traits\HasMacros;
 use Lunar\Base\Traits\LogsActivity;
+use Lunar\Base\ValueObjects\Cart\TaxBreakdown as TaxBreakdownValue;
 use Lunar\Database\Factories\OrderLineFactory;
 use Lunar\DataTypes\Price as PriceDataType;
 
@@ -26,16 +27,16 @@ use Lunar\DataTypes\Price as PriceDataType;
  * @property string $description
  * @property ?string $option
  * @property string $identifier
- * @property int $unit_price
+ * @property PriceDataType $unit_price
  * @property int $unit_quantity
  * @property int $quantity
- * @property int $sub_total
- * @property int $discount_total
- * @property array $tax_breakdown
- * @property int $tax_total
- * @property int $total
+ * @property PriceDataType $sub_total
+ * @property PriceDataType $discount_total
+ * @property TaxBreakdownValue $tax_breakdown
+ * @property PriceDataType $tax_total
+ * @property PriceDataType $total
  * @property ?string $notes
- * @property ?array $meta
+ * @property array<string, mixed>|\ArrayObject<array-key, mixed>|null $meta
  * @property ?Carbon $created_at
  * @property ?Carbon $updated_at
  * @property-read ProductVariant $purchasable

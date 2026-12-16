@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Casts\AsArrayObject;
 use Illuminate\Database\Eloquent\Casts\Attribute as EloquentAttribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
@@ -21,9 +22,14 @@ use Lunar\Base\Traits\HasMacros;
 use Lunar\Base\Traits\HasTags;
 use Lunar\Base\Traits\LogsActivity;
 use Lunar\Base\Traits\Searchable;
+use Lunar\Base\ValueObjects\Cart\ShippingBreakdown as ShippingBreakdownValue;
+use Lunar\Base\ValueObjects\Cart\TaxBreakdown as TaxBreakdownValue;
 use Lunar\Database\Factories\OrderFactory;
 use Lunar\DataTypes\Price as PriceDataType;
 use Lunar\Exceptions\UnsupportedWeightUnitException;
+use Lunar\Loyalty\Models\LoyaltyTransaction;
+use Lunar\Review\Models\Review;
+use Lunar\Shipping\Models\ShippingZone;
 
 /**
  * @property int $id
@@ -34,25 +40,29 @@ use Lunar\Exceptions\UnsupportedWeightUnitException;
  * @property string $status
  * @property ?string $reference
  * @property ?string $customer_reference
- * @property int $sub_total
- * @property int $discount_total
- * @property int $shipping_total
- * @property array $discount_breakdown
- * @property array $shipping_breakdown
- * @property array $tax_breakdown
- * @property int $tax_total
- * @property int $total
+ * @property PriceDataType $sub_total
+ * @property PriceDataType $discount_total
+ * @property PriceDataType $shipping_total
+ * @property Collection<int, mixed> $discount_breakdown
+ * @property ShippingBreakdownValue $shipping_breakdown
+ * @property TaxBreakdownValue $tax_breakdown
+ * @property PriceDataType $tax_total
+ * @property PriceDataType $total
  * @property ?string $notes
  * @property string $currency_code
  * @property ?string $compare_currency_code
  * @property float $exchange_rate
  * @property ?Carbon $placed_at
- * @property ?array $meta
+ * @property array<string, mixed>|\ArrayObject<array-key, mixed>|null $meta
  * @property ?Carbon $created_at
  * @property ?Carbon $updated_at
  * @property-read PriceDataType $coupon_total
  * @property-read PriceDataType $coupon_total_without_tax
  * @property-read PriceDataType $shipping_discount_total
+ *
+ * @method HasMany<Review, $this> reviews()
+ * @method HasOne<LoyaltyTransaction, $this> loyaltyEarnTransaction()
+ * @method BelongsToMany<ShippingZone, $this> shippingZone()
  */
 class Order extends BaseModel implements Contracts\Order
 {

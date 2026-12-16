@@ -5,7 +5,21 @@ namespace Lunar\Models\Contracts;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection;
+use Lunar\Base\ValueObjects\Cart\ShippingBreakdown;
+use Lunar\Base\ValueObjects\Cart\TaxBreakdown;
+use Lunar\DataTypes\Price;
 
+/**
+ * @property Price $sub_total
+ * @property Price $discount_total
+ * @property Price $shipping_total
+ * @property Collection<int, mixed> $discount_breakdown
+ * @property ShippingBreakdown $shipping_breakdown
+ * @property TaxBreakdown $tax_breakdown
+ * @property Price $tax_total
+ * @property Price $total
+ */
 interface Order
 {
     /**

@@ -95,6 +95,11 @@ class OrderAddress extends BaseModel implements Addressable, Contracts\OrderAddr
         return $this->belongsTo(Order::modelClass());
     }
 
+    /**
+     * Return the country relationship.
+     *
+     * @return BelongsTo<Country, $this>
+     */
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::modelClass());
@@ -102,8 +107,10 @@ class OrderAddress extends BaseModel implements Addressable, Contracts\OrderAddr
 
     /**
      * Get the customer type for the order address.
+     *
+     * @return BelongsTo<AddressCustomerType, $this>
      */
-    public function addressCustomerType()
+    public function addressCustomerType(): BelongsTo
     {
         return $this->belongsTo(AddressCustomerType::modelClass());
     }

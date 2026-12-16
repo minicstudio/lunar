@@ -10,6 +10,7 @@ use Lunar\Base\BaseModel;
 use Lunar\Base\Casts\Price as CastsPrice;
 use Lunar\Base\Traits\HasMacros;
 use Lunar\Database\Factories\PriceFactory;
+use Lunar\DataTypes\Price as PriceDataType;
 use Lunar\Models\Contracts\TaxZone as TaxZoneContract;
 use Spatie\LaravelBlink\BlinkFacade as Blink;
 
@@ -19,8 +20,8 @@ use Spatie\LaravelBlink\BlinkFacade as Blink;
  * @property ?int $currency_id
  * @property string $priceable_type
  * @property int $priceable_id
- * @property \Lunar\DataTypes\Price $price
- * @property ?int $compare_price
+ * @property PriceDataType $price
+ * @property ?PriceDataType $compare_price
  * @property int $min_quantity
  * @property ?Carbon $created_at
  * @property ?Carbon $updated_at
@@ -85,7 +86,7 @@ class Price extends BaseModel implements Contracts\Price
      *
      * @param  TaxZone|null  $taxZone  Optional override for the tax zone. Falls back to the store's default zone.
      */
-    public function priceExTax(?TaxZoneContract $taxZone = null): \Lunar\DataTypes\Price
+    public function priceExTax(?TaxZoneContract $taxZone = null): PriceDataType
     {
         if (! prices_inc_tax()) {
             return $this->price;
@@ -103,7 +104,7 @@ class Price extends BaseModel implements Contracts\Price
      *
      * @param  TaxZone|null  $taxZone  Optional override for the tax zone.
      */
-    public function priceIncTax(?TaxZoneContract $taxZone = null): int|\Lunar\DataTypes\Price
+    public function priceIncTax(?TaxZoneContract $taxZone = null): int|PriceDataType
     {
         if (prices_inc_tax()) {
             return $this->price;
@@ -120,7 +121,7 @@ class Price extends BaseModel implements Contracts\Price
      *
      * @param  TaxZone|null  $taxZone  Optional override for the tax zone.
      */
-    public function comparePriceIncTax(?TaxZoneContract $taxZone = null): int|\Lunar\DataTypes\Price
+    public function comparePriceIncTax(?TaxZoneContract $taxZone = null): int|PriceDataType
     {
         if (prices_inc_tax()) {
             return $this->compare_price;

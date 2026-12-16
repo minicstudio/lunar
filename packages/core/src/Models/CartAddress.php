@@ -135,6 +135,11 @@ class CartAddress extends BaseModel implements Addressable, Contracts\CartAddres
         return $this->belongsTo(Cart::modelClass());
     }
 
+    /**
+     * Return the country relationship.
+     *
+     * @return BelongsTo<Country, $this>
+     */
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::modelClass());
@@ -142,8 +147,10 @@ class CartAddress extends BaseModel implements Addressable, Contracts\CartAddres
 
     /**
      * Get the customer type for the cart address.
+     *
+     * @return BelongsTo<AddressCustomerType, $this>
      */
-    public function addressCustomerType()
+    public function addressCustomerType(): BelongsTo
     {
         return $this->belongsTo(AddressCustomerType::class);
     }

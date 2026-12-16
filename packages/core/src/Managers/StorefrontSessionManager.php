@@ -57,7 +57,7 @@ class StorefrontSessionManager implements StorefrontSessionInterface
     }
 
     /**
-     * @return Collection<CustomerGroupContract>
+     * @return Collection<int, CustomerGroupContract>
      */
     public function getCustomerGroups(): Collection
     {
@@ -65,7 +65,7 @@ class StorefrontSessionManager implements StorefrontSessionInterface
     }
 
     /**
-     * @param  Collection<CustomerGroupContract>  $customerGroups
+     * @param  Collection<int, CustomerGroupContract>  $customerGroups
      */
     public function setCustomerGroups(Collection $customerGroups): static
     {

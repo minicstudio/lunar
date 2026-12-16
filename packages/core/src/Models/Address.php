@@ -69,6 +69,8 @@ class Address extends BaseModel implements Addressable, Contracts\Address
 
     /**
      * Return the country relationship.
+     *
+     * @return BelongsTo<Country, $this>
      */
     public function country(): BelongsTo
     {
@@ -85,8 +87,10 @@ class Address extends BaseModel implements Addressable, Contracts\Address
 
     /**
      * Get the customer type for the address.
+     *
+     * @return BelongsTo<AddressCustomerType, $this>
      */
-    public function addressCustomerType()
+    public function addressCustomerType(): BelongsTo
     {
         return $this->belongsTo(AddressCustomerType::class);
     }
