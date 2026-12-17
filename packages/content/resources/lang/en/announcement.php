@@ -52,6 +52,10 @@ return [
         'text' => [
             'label' => 'Text',
         ],
+        'created_by_ai' => [
+            'label' => 'Created by AI',
+            'badge' => 'AI',
+        ],
         'is_active' => [
             'label' => 'Active',
         ],
@@ -67,5 +71,9 @@ return [
         'ends_at' => [
             'label' => 'Ends At',
         ],
+    ],
+
+    'ai_tool' => [
+        'label' => 'Create announcement',
     ],
 ];

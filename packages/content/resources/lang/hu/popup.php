@@ -76,6 +76,10 @@ return [
         'title' => [
             'label' => 'Cím',
         ],
+        'created_by_ai' => [
+            'label' => 'MI által létrehozva',
+            'badge' => 'MI',
+        ],
         'delay_seconds' => [
             'label' => 'Késleltetés',
         ],
@@ -94,6 +98,15 @@ return [
         ],
         'ends_at' => [
             'label' => 'Befejezés',
+        ],
+    ],
+
+    'ai_tool' => [
+        'label' => 'Felugró ablak létrehozása',
+        'notes' => [
+            'shown_instead_of_new' => 'Ezeken az oldalakon a(z) „:title” (id::id) felugró ablak jelenik meg ehelyett, amíg mindkettő aktív: :pages.',
+            'new_shown_instead' => 'Ezeken az oldalakon ez a felugró ablak jelenik meg a(z) „:title” (id::id) helyett, amíg mindkettő aktív: :pages.',
+            'unknown_discount_code' => 'Egyik kedvezmény sem használja a(z) :code kódot.',
         ],
     ],
 ];

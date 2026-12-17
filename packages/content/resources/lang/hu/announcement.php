@@ -52,6 +52,10 @@ return [
         'text' => [
             'label' => 'Szöveg',
         ],
+        'created_by_ai' => [
+            'label' => 'MI által létrehozva',
+            'badge' => 'MI',
+        ],
         'is_active' => [
             'label' => 'Aktív',
         ],
@@ -67,5 +71,9 @@ return [
         'ends_at' => [
             'label' => 'Befejezés',
         ],
+    ],
+
+    'ai_tool' => [
+        'label' => 'Hirdetés létrehozása',
     ],
 ];

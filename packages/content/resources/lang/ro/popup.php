@@ -76,6 +76,10 @@ return [
         'title' => [
             'label' => 'Titlu',
         ],
+        'created_by_ai' => [
+            'label' => 'Creat de AI',
+            'badge' => 'AI',
+        ],
         'delay_seconds' => [
             'label' => 'Întârziere',
         ],
@@ -94,6 +98,15 @@ return [
         ],
         'ends_at' => [
             'label' => 'Se termină la',
+        ],
+    ],
+
+    'ai_tool' => [
+        'label' => 'Creare popup',
+        'notes' => [
+            'shown_instead_of_new' => 'Pe aceste pagini apare popup-ul „:title” (id::id) în locul acestuia, cât timp ambele sunt active: :pages.',
+            'new_shown_instead' => 'Pe aceste pagini apare acest popup în locul popup-ului „:title” (id::id), cât timp ambele sunt active: :pages.',
+            'unknown_discount_code' => 'Nicio reducere nu folosește codul :code.',
         ],
     ],
 ];

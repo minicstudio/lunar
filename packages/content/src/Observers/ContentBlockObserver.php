@@ -2,10 +2,15 @@
 
 namespace Lunar\Content\Observers;
 
+use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 use Illuminate\Support\Facades\Cache;
 use Lunar\Content\Models\ContentBlock;
 
-class ContentBlockObserver
+/**
+ * Clears the storefront content cache once the change is committed, so a storefront request
+ * made while a transaction is still open cannot cache the old list again.
+ */
+class ContentBlockObserver implements ShouldHandleEventsAfterCommit
 {
     /**
      * Clear cached storefront content when a block changes.

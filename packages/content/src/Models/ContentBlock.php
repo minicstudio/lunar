@@ -22,6 +22,7 @@ use Tiptap\Editor;
  * @property ?int $channel_id
  * @property ?Carbon $starts_at
  * @property ?Carbon $ends_at
+ * @property bool $created_by_ai
  * @property ?Carbon $created_at
  * @property ?Carbon $updated_at
  */
@@ -46,6 +47,7 @@ class ContentBlock extends Model implements SpatieHasMedia
         'is_active' => 'boolean',
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
+        'created_by_ai' => 'boolean',
     ];
 
     /**
