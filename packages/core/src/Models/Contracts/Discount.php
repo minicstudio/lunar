@@ -7,12 +7,27 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Lunar\DiscountTypes\AbstractDiscountType;
 
+/**
+ * @property int $id
+ * @property ?string $coupon
+ * @property int $uses
+ * @property ?int $max_uses
+ * @property ?int $max_uses_per_user
+ * @property ?array $data
+ *
+ * @method bool save(array $options = []) Persist the discount after it has been marked as used.
+ */
 interface Discount
 {
     /**
      * Return the discount's users relationship.
      */
     public function users(): BelongsToMany;
+
+    /**
+     * Return the discount's customers relationship.
+     */
+    public function customers(): BelongsToMany;
 
     /**
      * Return the discount's discountables relationship.

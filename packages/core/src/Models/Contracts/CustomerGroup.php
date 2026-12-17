@@ -4,6 +4,12 @@ namespace Lunar\Models\Contracts;
 
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $handle
+ * @property bool $default
+ */
 interface CustomerGroup
 {
     /**

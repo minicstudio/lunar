@@ -7,6 +7,8 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Session\SessionManager;
 use Illuminate\Support\Collection;
 use Lunar\Base\CartSessionInterface;
+use Lunar\Exceptions\Carts\PurchasableNotFoundException;
+use Lunar\Exceptions\NonPurchasableItemException;
 use Lunar\Facades\ShippingManifest;
 use Lunar\Models\Cart;
 use Lunar\Models\Channel;
@@ -34,7 +36,12 @@ class CartSessionManager implements CartSessionInterface
     }
 
     /**
-     * {@inheritDoc}
+     * Return the current cart.
+     *
+     * Calculation runs cart pipelines that throw when a line's purchasable was deleted.
+     *
+     * @throws PurchasableNotFoundException
+     * @throws NonPurchasableItemException
      */
     public function current(bool $estimateShipping = false, bool $calculate = true): ?Cart
     {
@@ -90,7 +97,12 @@ class CartSessionManager implements CartSessionInterface
     }
 
     /**
-     * {@inheritDoc}
+     * Return the cart for this session, creating it when none is stored.
+     *
+     * Fetching the cart calculates it and can throw when a line's purchasable was deleted.
+     *
+     * @throws PurchasableNotFoundException
+     * @throws NonPurchasableItemException
      */
     public function manager(): ?Cart
     {
@@ -286,6 +298,26 @@ class CartSessionManager implements CartSessionInterface
         ]);
 
         return $this->use($cart);
+    }
+
+    /**
+     * Remove every line from the session cart.
+     *
+     * Recalculation can throw when a line's purchasable was deleted.
+     *
+     * @throws PurchasableNotFoundException
+     * @throws NonPurchasableItemException
+     */
+    public function clear(): Cart
+    {
+        if (! $this->cart?->exists) {
+            $this->fetchOrCreate(create: true, calculate: false);
+        }
+
+        /** @var Cart $cart */
+        $cart = $this->cart;
+
+        return $cart->clear();
     }
 
     public function __call($method, $args)

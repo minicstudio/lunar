@@ -18,6 +18,12 @@ use Lunar\Shipping\Database\Factories\ShippingMethodFactory;
 use Lunar\Shipping\Facades\Shipping;
 use Lunar\Shipping\Interfaces\ShippingRateInterface;
 
+/**
+ * @property ?string $description
+ * @property ?string $min_weight
+ * @property ?string $max_weight
+ * @property ?string $weight_unit
+ */
 class ShippingMethod extends BaseModel implements Contracts\ShippingMethod
 {
     use HasCustomerGroups;
