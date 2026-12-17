@@ -31,6 +31,7 @@ use Lunar\ProductImport\Enums\NewProductStatus;
 use Lunar\ProductImport\Enums\RowAction;
 use Lunar\ProductImport\Enums\RowStatus;
 use Lunar\ProductImport\Enums\ValueAction;
+use Lunar\ProductImport\Enums\ValueType;
 use Lunar\ProductImport\Models\ProductImport;
 use Lunar\ProductImport\Models\ProductImportImage;
 use Lunar\ProductImport\Models\ProductImportRow;
@@ -101,7 +102,7 @@ test('tricou basic becomes one draft product with three variants, options, price
     expect($product->status)->toBe('draft')
         ->and($product->product_type_id)->toBe($this->productType->id)
         ->and($product->translateAttribute('name', 'ro'))->toBe('Tricou basic')
-        ->and($product->collections->pluck('id')->all())->toBe([$this->tricouri->id])
+        ->and($product->collections->pluck('id')->sort()->values()->all())->toBe(collect([$this->femei->id, $this->tricouri->id])->sort()->values()->all())
         ->and($product->productOptions->pluck('handle')->sort()->values()->all())->toBe(['culoare', 'marime'])
         ->and($variants->pluck('sku')->all())->toBe(['TB-001-L', 'TB-001-M', 'TB-001-S'])
         ->and($variants->pluck('stock')->all())->toBe([0, 8, 12])
@@ -177,7 +178,60 @@ test('a product is added to every category of its list', function () {
     ImportBuilder::commit($import);
 
     expect(Product::query()->sole()->collections->pluck('id')->sort()->values()->all())
-        ->toBe(collect([$this->tricouri->id, $this->noutati->id])->sort()->values()->all());
+        ->toBe(collect([$this->femei->id, $this->tricouri->id, $this->noutati->id])->sort()->values()->all());
+});
+
+test('a product in an existing path is added to every level of it', function () {
+    ImportBuilder::commit(fullImport($this->productType->id, $this->group->id, [
+        ['TB-001-S', 'TB-001', 'Tricou basic', '49,90', '12', 'S', 'Alb', 'Femei > Tricouri'],
+    ]));
+
+    expect(Product::query()->sole()->collections->pluck('id')->sort()->values()->all())
+        ->toBe(collect([$this->femei->id, $this->tricouri->id])->sort()->values()->all());
+});
+
+test('a product in a level created under an existing path is added to the existing levels too', function () {
+    $rochii = Collection::factory()->make(['collection_group_id' => $this->group->id, 'attribute_data' => collect(['name' => new Text('Rochii')])]);
+    $this->femei->appendNode($rochii);
+
+    $import = fullImport($this->productType->id, $this->group->id, [
+        ['RV-001-S', 'RV-001', 'Rochie vară', '129', '4', 'S', 'Alb', 'Femei > Rochii > Vară'],
+    ]);
+
+    ImportBuilder::commit($import);
+
+    $vara = Collection::query()->find($import->values()->where('type', ValueType::Category->value)->sole()->target_id);
+
+    expect($vara->parent_id)->toBe($rochii->id)
+        ->and(Product::query()->sole()->collections->pluck('id')->sort()->values()->all())
+        ->toBe(collect([$this->femei->id, $rochii->id, $vara->id])->sort()->values()->all());
+});
+
+test('a category set to an existing child collection adds the product to its parent too', function () {
+    $import = fullImport($this->productType->id, $this->group->id, [
+        ['TB-001-S', 'TB-001', 'Tricou basic', '49,90', '12', 'S', 'Alb', 'Bluze scurte'],
+    ]);
+
+    $import->values()->where('type', ValueType::Category->value)->update(['action' => ValueAction::UseExisting->value, 'target_id' => $this->tricouri->id]);
+
+    ImportBuilder::commit($import);
+
+    expect(Product::query()->sole()->collections->pluck('id')->sort()->values()->all())
+        ->toBe(collect([$this->femei->id, $this->tricouri->id])->sort()->values()->all());
+});
+
+test('an additional collection adds the products to its parent too', function () {
+    $offers = CollectionGroup::factory()->create();
+    $akciok = Collection::factory()->create(['collection_group_id' => $offers->id, 'attribute_data' => collect(['name' => new Text('Akciók')])]);
+    $teliAkcio = Collection::factory()->make(['collection_group_id' => $offers->id, 'attribute_data' => collect(['name' => new Text('Téli akció')])]);
+    $akciok->appendNode($teliAkcio);
+
+    ImportBuilder::commit(fullImport($this->productType->id, $this->group->id, [
+        ['TB-001-S', 'TB-001', 'Tricou basic', '49,90', '12', 'S', 'Alb', 'Femei > Tricouri'],
+    ], new ImportOptions(collectionGroupId: $this->group->id, additionalCollectionIds: [$teliAkcio->id])));
+
+    expect(Product::query()->sole()->collections->pluck('id')->sort()->values()->all())
+        ->toBe(collect([$this->femei->id, $this->tricouri->id, $akciok->id, $teliAkcio->id])->sort()->values()->all());
 });
 
 test('variation rows without categories take the categories of the group', function () {
@@ -192,7 +246,8 @@ test('variation rows without categories take the categories of the group', funct
 
     ImportBuilder::commit($import);
 
-    expect(Product::query()->sole()->collections->pluck('id')->all())->toBe([$this->tricouri->id]);
+    expect(Product::query()->sole()->collections->pluck('id')->sort()->values()->all())
+        ->toBe(collect([$this->femei->id, $this->tricouri->id])->sort()->values()->all());
 });
 
 test('every created and updated product is added to the additional collection', function () {
@@ -252,7 +307,7 @@ test('an additional collection deleted before the import is ignored', function (
 
     expect(ProductImportRow::where('status', RowStatus::Imported)->count())->toBe(1)
         ->and(Product::query()->sole()->collections->pluck('id')->sort()->values()->all())
-        ->toBe(collect([$this->tricouri->id, $this->noutati->id])->sort()->values()->all());
+        ->toBe(collect([$this->femei->id, $this->tricouri->id, $this->noutati->id])->sort()->values()->all());
 });
 
 test('a stock-only sheet changes only stock', function () {
@@ -286,7 +341,7 @@ test('an existing collection is kept when a category is added', function () {
     ImportBuilder::commit($import);
 
     expect($variant->product->fresh()->collections->pluck('id')->sort()->values()->all())
-        ->toBe(collect([$this->noutati->id, $this->tricouri->id])->sort()->values()->all());
+        ->toBe(collect([$this->noutati->id, $this->femei->id, $this->tricouri->id])->sort()->values()->all());
 });
 
 test('a trashed product is restored', function () {

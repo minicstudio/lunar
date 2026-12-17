@@ -9,6 +9,7 @@ use Lunar\Models\TaxClass;
 use Lunar\ProductImport\Data\ImportOptions;
 use Lunar\ProductImport\Data\SheetMapping;
 use Lunar\ProductImport\Enums\ValueAction;
+use Lunar\ProductImport\Enums\ValueType;
 use Lunar\ProductImport\Models\ProductImport;
 use Lunar\ProductImport\Support\TargetFieldRegistry;
 
@@ -22,6 +23,7 @@ final class CommitContext
      * @param  array<string, int>  $options  Option key => product option id.
      * @param  array<string, array<string, array<string, array{action: ?ValueAction, target: ?int}>>>  $decisions
      * @param  list<int>  $additionalCollectionIds  The chosen additional collections that still exist.
+     * @param  array<int, list<int>>  $collectionAncestors  Collection id => its ancestors' ids, for the decided categories and the additional collections.
      */
     public function __construct(
         public ImportOptions $importOptions,
@@ -32,17 +34,23 @@ final class CommitContext
         public array $options,
         public array $decisions,
         public array $additionalCollectionIds = [],
+        public array $collectionAncestors = [],
     ) {}
 
     public static function for(ProductImport $import): self
     {
         $decisions = [];
+        $categoryIds = [];
 
         foreach ($import->values()->get(['type', 'option_key', 'normalized_key', 'action', 'target_id']) as $value) {
             $decisions[$value->type->value][$value->option_key][$value->normalized_key] = [
                 'action' => $value->action,
                 'target' => $value->target_id,
             ];
+
+            if ($value->type === ValueType::Category && $value->action !== ValueAction::Skip && $value->target_id !== null) {
+                $categoryIds[] = (int) $value->target_id;
+            }
         }
 
         $options = $import->resolved_options ?? [];
@@ -63,9 +71,17 @@ final class CommitContext
 
         $importOptions = $import->importOptions();
 
-        $additionalCollectionIds = $importOptions->additionalCollectionIds === []
-            ? []
-            : Collection::query()->whereIn('id', $importOptions->additionalCollectionIds)->orderBy('id')->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        $collectionIds = array_values(array_unique([...$categoryIds, ...$importOptions->additionalCollectionIds]));
+
+        $collections = $collectionIds === []
+            ? collect()
+            : Collection::query()->whereIn('id', $collectionIds)->with('ancestors')->orderBy('id')->get();
+
+        $additionalCollectionIds = $collections->pluck('id')
+            ->map(fn ($id): int => (int) $id)
+            ->filter(fn (int $id): bool => in_array($id, $importOptions->additionalCollectionIds, true))
+            ->values()
+            ->all();
 
         return new self(
             importOptions: $importOptions,
@@ -76,6 +92,9 @@ final class CommitContext
             options: $options,
             decisions: $decisions,
             additionalCollectionIds: $additionalCollectionIds,
+            collectionAncestors: $collections->mapWithKeys(fn (Collection $collection): array => [
+                (int) $collection->id => $collection->ancestors->pluck('id')->map(fn ($id): int => (int) $id)->all(),
+            ])->all(),
         );
     }
 

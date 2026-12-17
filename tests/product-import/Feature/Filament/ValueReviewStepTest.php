@@ -88,6 +88,14 @@ test('the review shows the counts and the types', function () {
         ->assertDontSee('Accesorii');
 });
 
+test('a type without values shows an empty table without a create prompt', function () {
+    Livewire::test(ValueReviewStep::class, ['import' => $this->import])
+        ->call('setType', 'discount')
+        ->assertCountTableRecords(0)
+        ->assertSee('No product import values')
+        ->assertDontSee('to get started');
+});
+
 test('skipping a value is recorded', function () {
     $accesorii = ProductImportValue::query()->where('normalized_key', 'accesorii')->sole();
 

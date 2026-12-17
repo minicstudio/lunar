@@ -7,12 +7,12 @@ use Lunar\Base\CartSessionInterface;
 use Lunar\Managers\CartSessionManager;
 
 /**
+ * current() and manager() are resolved on the manager, which declares the purchasable exceptions.
+ *
  * @method static bool allowsMultipleOrdersPerCart()
- * @method static \Lunar\Models\Cart|null current(bool $estimateShipping = false, bool $calculate = true)
  * @method static \Lunar\Managers\CartSessionManager estimateShippingUsing(array $meta)
  * @method static array getShippingEstimateMeta()
  * @method static void forget(bool $delete = true)
- * @method static \Lunar\Models\Cart|null manager()
  * @method static void associate(\Lunar\Models\Contracts\Cart $cart, \Illuminate\Contracts\Auth\Authenticatable $user, string $policy)
  * @method static \Lunar\Models\Contracts\Cart use(\Lunar\Models\Contracts\Cart $cart)
  * @method static void estimateShipping()

@@ -147,6 +147,11 @@ class CartLine extends BaseModel implements Contracts\CartLine
         'meta' => AsArrayObject::class,
     ];
 
+    /**
+     * Return the cart relationship.
+     *
+     * @return BelongsTo<Cart, $this>
+     */
     public function cart(): BelongsTo
     {
         return $this->belongsTo(Cart::modelClass());

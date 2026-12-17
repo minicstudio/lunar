@@ -17,7 +17,9 @@ class TranslatedText implements FieldType, JsonSerializable
     /**
      * Create a new instance of TranslatedText field type.
      *
-     * @param  Collection  $value
+     * Plain arrays are converted to a collection of text values.
+     *
+     * @param  Collection<string, mixed>|array<string, mixed>|null  $value
      */
     public function __construct($value = null)
     {
@@ -51,7 +53,7 @@ class TranslatedText implements FieldType, JsonSerializable
     /**
      * Set the value of this field.
      *
-     * @param  Collection  $value
+     * @param  Collection<string, mixed>|array<string, mixed>  $value
      */
     public function setValue($value)
     {
