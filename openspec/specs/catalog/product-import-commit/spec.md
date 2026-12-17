@@ -81,7 +81,7 @@ When the store replaces a Lunar model with its own class, every record of that m
 
 ### Requirement: Existing records change only in mapped fields
 
-An update MUST overwrite only fields that the sheet maps and whose cell is not empty. Unmapped fields MUST stay unchanged. Categories, tags, discounts, associations, and images MUST be added without removing existing ones. URLs MUST NOT be overwritten (see URL slugs). A product in the trash MUST be restored. New variants of an updated group MUST be added to the existing product.
+An update MUST overwrite only fields that the sheet maps and whose cell is not empty. Unmapped fields MUST stay unchanged. Categories (with their ancestors), tags, discounts, associations, and images MUST be added without removing existing ones. URLs MUST NOT be overwritten (see URL slugs). A product in the trash MUST be restored. New variants of an updated group MUST be added to the existing product.
 
 #### Scenario: Stock-only file
 
@@ -91,7 +91,7 @@ An update MUST overwrite only fields that the sheet maps and whose cell is not e
 #### Scenario: Existing category kept
 
 - **WHEN** an existing product is in "Noutăți" and the row's category is "Femei > Tricouri"
-- **THEN** the product is in both collections after the import
+- **THEN** the product is in "Noutăți", "Femei", and "Tricouri" after the import
 
 ### Requirement: URL slugs keep a product's address
 
@@ -236,9 +236,33 @@ The import MUST fetch images only over HTTP or HTTPS from hosts that resolve to 
 - **WHEN** a public image URL redirects to "http://169.254.169.254/latest"
 - **THEN** the redirect is not followed and the image fails
 
+### Requirement: Products join the ancestors of their collections
+
+Every product that the import adds to a category or to an additional collection MUST also be added to each ancestor of that collection in the collection tree, without removing it from other collections. This MUST apply to products the import creates and to products it updates, and to a category that staff set to any existing collection.
+
+#### Scenario: Existing path
+
+- **WHEN** the collections "Medencék > Kerti medencék" exist and the import creates a product with the category "Medencék > Kerti medencék"
+- **THEN** the product is in "Medencék" and in "Kerti medencék"
+
+#### Scenario: Created levels
+
+- **WHEN** the review decided to create "Vară" under the existing "Femei > Rochii" and the import creates a product with that category
+- **THEN** the product is in "Femei", "Rochii", and "Vară"
+
+#### Scenario: Existing collection chosen in the review
+
+- **WHEN** staff set the category "Úszómedence" to the existing collection "Kerti medencék", a child of "Medencék"
+- **THEN** the products with that category are in "Kerti medencék" and in "Medencék"
+
+#### Scenario: Additional collection
+
+- **WHEN** staff choose the additional collection "Téli akció", a child of "Akciók", and no row has a category under "Akciók"
+- **THEN** the imported products are in "Téli akció" and in "Akciók"
+
 ### Requirement: Additional collections are added to every imported product
 
-Every product that the import creates or updates MUST also be added to the import's additional collections, without removing it from other collections. A chosen collection that was deleted before the import is written MUST be ignored.
+Every product that the import creates or updates MUST also be added to the import's additional collections and to their ancestors, without removing it from other collections. A chosen collection that was deleted before the import is written MUST be ignored.
 
 #### Scenario: All products in one collection
 
