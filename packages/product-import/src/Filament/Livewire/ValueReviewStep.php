@@ -163,11 +163,15 @@ class ValueReviewStep extends Component implements HasActions, HasSchemas, HasTa
             ));
     }
 
+    /**
+     * Filament's empty-state description also checks an action named
+     * "create", without a record, so the action is hidden then.
+     */
     protected function createAction(): Action
     {
         return Action::make('create')
             ->label(__('lunarpanel.product-import::ui.values.create'))
-            ->visible(fn (ProductImportValue $record): bool => $record->type !== ValueType::Property)
+            ->visible(fn (?ProductImportValue $record): bool => $record !== null && $record->type !== ValueType::Property)
             ->fillForm(fn (ProductImportValue $record): array => $record->type === ValueType::Discount
                 ? $this->discountForm($record)
                 : [
