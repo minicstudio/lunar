@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Lunar\Admin\Filament\Resources\DiscountResource;
 use Lunar\Admin\Models\Staff;
+use Lunar\Admin\Support\AiAssistant\AiToolAuditLogger;
 use Lunar\Models\Discount;
 use Minic\LaravelAiAssistant\Contracts\WriteToolInterface;
 use Minic\LaravelAiAssistant\Exceptions\WriteToolRefusal;
@@ -30,7 +31,7 @@ class CreateDiscountTool implements WriteToolInterface
         private readonly DiscountDraftFactory $drafts,
         private readonly DiscountSummary $summary,
         private readonly DiscountCreator $creator,
-        private readonly AiDiscountAuditLogger $audit,
+        private readonly AiToolAuditLogger $audit,
     ) {}
 
     /**
@@ -153,7 +154,7 @@ class CreateDiscountTool implements WriteToolInterface
     public function prepare(array $params, ToolContext $context): string
     {
         if ($this->permittedStaff($context->participant) === null) {
-            $this->audit->record(AiDiscountAuditLogger::STEP_PREPARE, AiDiscountAuditLogger::DENIED, $context, $params, self::DENIED_MESSAGE);
+            $this->audit->record(self::NAME, AiToolAuditLogger::STEP_PREPARE, AiToolAuditLogger::DENIED, $context, $params, self::DENIED_MESSAGE);
 
             throw new WriteToolRefusal(self::DENIED_MESSAGE);
         }
@@ -162,16 +163,16 @@ class CreateDiscountTool implements WriteToolInterface
             $summary = $this->summary->render($this->drafts->make($params));
         } catch (InvalidDiscountRequest $invalid) {
             $message = "The discount cannot be set up yet:\n{$invalid->getMessage()}\nAsk the user about these points, then call create_discount again.";
-            $this->audit->record(AiDiscountAuditLogger::STEP_PREPARE, AiDiscountAuditLogger::INVALID, $context, $params, $message);
+            $this->audit->record(self::NAME, AiToolAuditLogger::STEP_PREPARE, AiToolAuditLogger::INVALID, $context, $params, $message);
 
             throw new WriteToolRefusal($message);
         } catch (Throwable $exception) {
-            $this->fail(AiDiscountAuditLogger::STEP_PREPARE, $exception, $params, $context);
+            $this->fail(AiToolAuditLogger::STEP_PREPARE, $exception, $params, $context);
 
             throw new WriteToolRefusal(self::FAILED_MESSAGE);
         }
 
-        $this->audit->record(AiDiscountAuditLogger::STEP_PREPARE, AiDiscountAuditLogger::REQUESTED, $context, $params, $summary);
+        $this->audit->record(self::NAME, AiToolAuditLogger::STEP_PREPARE, AiToolAuditLogger::REQUESTED, $context, $params, $summary);
 
         return $summary;
     }
@@ -187,12 +188,12 @@ class CreateDiscountTool implements WriteToolInterface
         $staff = $this->permittedStaff($context->participant);
 
         if ($staff === null) {
-            $this->audit->record(AiDiscountAuditLogger::STEP_EXECUTE, AiDiscountAuditLogger::DENIED, $context, $params, self::DENIED_MESSAGE);
+            $this->audit->record(self::NAME, AiToolAuditLogger::STEP_EXECUTE, AiToolAuditLogger::DENIED, $context, $params, self::DENIED_MESSAGE);
 
             return self::DENIED_MESSAGE;
         }
 
-        $earlier = $this->audit->createdEntryFor($context->toolCallId);
+        $earlier = $this->audit->createdEntryFor(self::NAME, $context->toolCallId);
 
         if ($earlier !== null) {
             return $this->alreadyCreated($earlier);
@@ -202,11 +203,11 @@ class CreateDiscountTool implements WriteToolInterface
             return DB::transaction(fn (): string => $this->createApproved($params, $context, $staff));
         } catch (InvalidDiscountRequest $invalid) {
             $message = "The discount was not created:\n{$invalid->getMessage()}";
-            $this->audit->record(AiDiscountAuditLogger::STEP_EXECUTE, AiDiscountAuditLogger::INVALID, $context, $params, $message);
+            $this->audit->record(self::NAME, AiToolAuditLogger::STEP_EXECUTE, AiToolAuditLogger::INVALID, $context, $params, $message);
 
             return $message;
         } catch (Throwable $exception) {
-            $this->fail(AiDiscountAuditLogger::STEP_EXECUTE, $exception, $params, $context);
+            $this->fail(AiToolAuditLogger::STEP_EXECUTE, $exception, $params, $context);
 
             return self::FAILED_MESSAGE;
         }
@@ -235,7 +236,7 @@ class CreateDiscountTool implements WriteToolInterface
         $result = "Created the discount \"{$discount->name}\" (id:{$discount->getKey()}). Admin link: "
             .DiscountResource::getUrl('edit', ['record' => $discount], panel: 'lunar');
 
-        $this->audit->record(AiDiscountAuditLogger::STEP_EXECUTE, AiDiscountAuditLogger::CREATED, $context, $params, $result, $discount);
+        $this->audit->record(self::NAME, AiToolAuditLogger::STEP_EXECUTE, AiToolAuditLogger::CREATED, $context, $params, $result, $discount);
 
         return $result;
     }
@@ -277,7 +278,7 @@ class CreateDiscountTool implements WriteToolInterface
             'tool_call_id' => $context->toolCallId,
         ]);
 
-        $this->audit->record($step, AiDiscountAuditLogger::FAILED, $context, $params, self::FAILED_MESSAGE);
+        $this->audit->record(self::NAME, $step, AiToolAuditLogger::FAILED, $context, $params, self::FAILED_MESSAGE);
     }
 
     /**

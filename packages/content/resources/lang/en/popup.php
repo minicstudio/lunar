@@ -76,6 +76,10 @@ return [
         'title' => [
             'label' => 'Title',
         ],
+        'created_by_ai' => [
+            'label' => 'Created by AI',
+            'badge' => 'AI',
+        ],
         'delay_seconds' => [
             'label' => 'Delay',
         ],
@@ -94,6 +98,15 @@ return [
         ],
         'ends_at' => [
             'label' => 'Ends At',
+        ],
+    ],
+
+    'ai_tool' => [
+        'label' => 'Create popup',
+        'notes' => [
+            'shown_instead_of_new' => '":title" (id::id) shows instead of this popup on these pages while both are active: :pages.',
+            'new_shown_instead' => 'This popup shows instead of ":title" (id::id) on these pages while both are active: :pages.',
+            'unknown_discount_code' => 'No discount uses the code :code.',
         ],
     ],
 ];

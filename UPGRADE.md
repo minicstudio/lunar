@@ -85,11 +85,27 @@ This document outlines the key changes and new features in the Admin, Core, Blog
 
 - The admin AI assistant gets a `create_discount` write tool (`Lunar\Admin\Support\AiAssistant\Tools\CreateDiscount\CreateDiscountTool`). It needs the write tools release of `minic/laravel-ai-assistant` and stays off until an administrator turns on **Allow the assistant to make changes** on the AI Assistant settings page. It is offered to staff with `sales:manage-discounts` (administrators always) and creates a discount only after the staff member approves its summary in the chat. Every call writes an `ai-assistant` activity log entry. See `docs/ai-assistant.md`.
 - Discounts it creates get the new `lunar_discounts.created_by_ai` column (boolean, default false, cast on `Discount`), and the admin discount list shows a sortable **AI** badge column for them.
+- The discount tool's audit logger and argument readers moved to `Lunar\Admin\Support\AiAssistant` (`AiToolAuditLogger`, which replaces `AiDiscountAuditLogger`, and `Concerns\ReadsToolArguments`). The discount tool's behaviour and audit entries do not change.
 
 #### 💻 Host responsibilities
 
 - Run `php artisan migrate` to add `lunar_discounts.created_by_ai`.
 - Republish the AI assistant package migrations and run them (`php artisan vendor:publish --tag=laravel-ai-assistant-migrations`, then `php artisan migrate`) to add `ai_assistant_settings.write_tools_enabled`. Without the column, saving the AI Assistant settings page fails.
+
+### Content Package
+
+#### ✨ AI assistant creates announcements and popups
+
+- The admin AI assistant gets two write tools, `create_announcement` and `create_popup` (`Lunar\Content\Support\AiAssistant\CreateAnnouncementTool`, `CreatePopupTool`). `ContentPlugin` registers each one while its resource is enabled (`lunar.content.resources.announcement`, `lunar.content.resources.popup`). Like `create_discount`, they stay off until an administrator turns on **Allow the assistant to make changes** on the AI Assistant settings page, are offered to staff with `content:manage` (administrators always), and create a record only after the staff member approves its summary in the chat. Every text is given in every shop language: the assistant translates the default language itself, and the summary shows each translation. A popup summary notes the active popups that share pages and dates with the new one and which of them the storefront shows (it shows one popup per page), and whether a discount uses the popup's discount code. Every call writes an `ai-assistant` activity log entry. See `docs/ai-assistant.md`.
+- New column `content_blocks.created_by_ai` (boolean, default false, cast on `ContentBlock`, not fillable). It marks the content blocks the assistant created; admin forms never set or change it. The admin Announcements and Popups lists show a sortable **AI** badge column for them.
+
+#### ⚠️ Behavior changes
+
+- `ContentBlockObserver` handles its events after commit (`ShouldHandleEventsAfterCommit`): a save or delete inside a database transaction (such as the AI assistant's) clears the storefront content cache (`content.announcements`, `content.popups`, ...) once the transaction commits, not before. A storefront request made while the transaction is still open can therefore no longer cache the old list for `announcement_cache_ttl` seconds. Outside a transaction, as on the Content admin pages, the cache is still cleared at once.
+
+#### 💻 Host responsibilities
+
+- Run `php artisan migrate` to add `content_blocks.created_by_ai` (hosts that disable Lunar migrations publish them first with `php artisan vendor:publish --tag="lunar.content.migrations"`).
 
 ### Core Package
 

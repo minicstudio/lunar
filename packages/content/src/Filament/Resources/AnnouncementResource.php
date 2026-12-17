@@ -2,20 +2,20 @@
 
 namespace Lunar\Content\Filament\Resources;
 
-use Illuminate\Database\Eloquent\Builder;
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Grid;
-use Filament\Actions\EditAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Lunar\Admin\Support\Forms\Components\TranslatedText;
 use Lunar\Admin\Support\Resources\BaseResource;
 use Lunar\Content\Filament\Resources\AnnouncementResource\Pages\CreateAnnouncement;
@@ -183,6 +183,13 @@ class AnnouncementResource extends BaseResource
                     ->searchable(query: function ($query, string $search) {
                         $query->where('data->text', 'like', "%{$search}%");
                     }),
+
+                TextColumn::make('created_by_ai')
+                    ->label(__('lunarpanel.content::announcement.table.created_by_ai.label'))
+                    ->badge()
+                    ->state(fn (ContentBlock $record): string => $record->created_by_ai ? __('lunarpanel.content::announcement.table.created_by_ai.badge') : '')
+                    ->sortable()
+                    ->toggleable(),
 
                 IconColumn::make('is_active')
                     ->label(__('lunarpanel.content::announcement.table.is_active.label'))

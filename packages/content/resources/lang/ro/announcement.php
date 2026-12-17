@@ -52,6 +52,10 @@ return [
         'text' => [
             'label' => 'Text',
         ],
+        'created_by_ai' => [
+            'label' => 'Creat de AI',
+            'badge' => 'AI',
+        ],
         'is_active' => [
             'label' => 'Activ',
         ],
@@ -67,5 +71,9 @@ return [
         'ends_at' => [
             'label' => 'Se termină la',
         ],
+    ],
+
+    'ai_tool' => [
+        'label' => 'Creare anunț',
     ],
 ];

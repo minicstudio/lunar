@@ -1,14 +1,17 @@
 <?php
 
-namespace Lunar\Admin\Support\AiAssistant\Tools\CreateDiscount;
+namespace Lunar\Admin\Support\AiAssistant;
 
+use Illuminate\Database\Eloquent\Model;
 use Lunar\Admin\Models\Staff;
-use Lunar\Models\Discount;
 use Minic\LaravelAiAssistant\Support\ToolContext;
 use Spatie\Activitylog\ActivitylogServiceProvider;
 use Spatie\Activitylog\Contracts\Activity;
 
-final class AiDiscountAuditLogger
+/**
+ * Writes one `ai-assistant` activity log entry per call of an AI assistant write tool.
+ */
+final class AiToolAuditLogger
 {
     public const LOG_NAME = 'ai-assistant';
 
@@ -27,20 +30,21 @@ final class AiDiscountAuditLogger
     public const FAILED = 'failed';
 
     /**
-     * Records one call of the tool.
+     * Records one call of a tool.
      *
+     * @param  string  $tool  The tool name, e.g. create_discount.
      * @param  string  $step  prepare or execute.
      * @param  string  $outcome  requested, created, invalid, denied or failed.
      * @param  array<string, mixed>  $arguments  The arguments the assistant passed.
      * @param  string  $result  The summary shown for approval, or the message returned to the assistant.
-     * @param  Discount|null  $discount  The created discount, as the entry's subject.
+     * @param  Model|null  $subject  The created record, as the entry's subject.
      */
-    public function record(string $step, string $outcome, ToolContext $context, array $arguments, string $result, ?Discount $discount = null): void
+    public function record(string $tool, string $step, string $outcome, ToolContext $context, array $arguments, string $result, ?Model $subject = null): void
     {
         $logger = activity(self::LOG_NAME)
             ->event($step)
             ->withProperties([
-                'tool' => CreateDiscountTool::NAME,
+                'tool' => $tool,
                 'outcome' => $outcome,
                 'prompt' => $context->userMessage,
                 'conversation_id' => $context->conversationId,
@@ -55,17 +59,19 @@ final class AiDiscountAuditLogger
             $logger->causedByAnonymous();
         }
 
-        if ($discount !== null) {
-            $logger->performedOn($discount);
+        if ($subject !== null) {
+            $logger->performedOn($subject);
         }
 
         $logger->log($outcome);
     }
 
     /**
-     * The entry of the discount this tool call already created, if it created one.
+     * The entry of the record this tool call already created, if it created one.
+     *
+     * @param  string  $tool  The tool name, e.g. create_discount.
      */
-    public function createdEntryFor(?string $toolCallId): ?Activity
+    public function createdEntryFor(string $tool, ?string $toolCallId): ?Activity
     {
         if ($toolCallId === null) {
             return null;
@@ -74,7 +80,7 @@ final class AiDiscountAuditLogger
         return ActivitylogServiceProvider::getActivityModelInstance()->newQuery()
             ->where('log_name', self::LOG_NAME)
             ->where('description', self::CREATED)
-            ->where('properties->tool', CreateDiscountTool::NAME)
+            ->where('properties->tool', $tool)
             ->where('properties->tool_call_id', $toolCallId)
             ->latest('id')
             ->first();
