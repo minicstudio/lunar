@@ -59,4 +59,24 @@ return [
     'nested_set_item' => [
         'more_actions' => 'További műveletek',
     ],
+    'ai_badge' => 'MI',
+    'ai_badge_tooltip' => 'Az MI asszisztens hozta létre',
+    'ai_tool' => [
+        'label' => 'Gyűjtemények létrehozása',
+        'summary' => [
+            'parent' => 'Szülő gyűjtemény',
+            'visibility' => 'Webáruház',
+            'visible' => 'Látható',
+            'hidden' => 'Rejtett: minden csatornán letiltva',
+            'none' => 'Nincs',
+            'default' => 'alapértelmezett',
+            'name' => 'Név',
+            'note' => 'Megjegyzés',
+            'when_created' => 'Létrehozáskor',
+            'no_end' => 'Nincs vége',
+        ],
+        'notes' => [
+            'same_name' => '":collection" már viseli a(z) :number számú új gyűjtemény nevét.',
+        ],
+    ],
 ];

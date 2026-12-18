@@ -59,4 +59,24 @@ return [
     'nested_set_item' => [
         'more_actions' => 'Plus de propositions',
     ],
+    'ai_badge' => 'IA',
+    'ai_badge_tooltip' => 'Créée par l\'assistant IA',
+    'ai_tool' => [
+        'label' => 'Créer des collections',
+        'summary' => [
+            'parent' => 'Collection parente',
+            'visibility' => 'Boutique',
+            'visible' => 'Visible',
+            'hidden' => 'Masquée : désactivée dans tous les canaux',
+            'none' => 'Aucun',
+            'default' => 'par défaut',
+            'name' => 'Nom',
+            'note' => 'Remarque',
+            'when_created' => 'À la création',
+            'no_end' => 'Sans fin',
+        ],
+        'notes' => [
+            'same_name' => '":collection" porte déjà le nom de la nouvelle collection :number.',
+        ],
+    ],
 ];

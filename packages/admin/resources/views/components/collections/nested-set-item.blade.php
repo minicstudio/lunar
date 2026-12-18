@@ -1,4 +1,4 @@
-@props(['id', 'name', 'childrenCount', 'children', 'parent', 'editUrl', 'thumbnail' => null])
+@props(['id', 'name', 'childrenCount', 'children', 'parent', 'editUrl', 'thumbnail' => null, 'createdByAi' => false])
 @php
     $actions = [];
     $collectionGroup = $this->record;
@@ -54,6 +54,11 @@
                             @endif
                         </div>
                         <x-filament::link :href="$editUrl" class="text-base pl-2">{{ $name }}</x-filament::link>
+                        @if ($createdByAi)
+                            <x-filament::badge size="sm" :tooltip="__('lunarpanel::collection.ai_badge_tooltip')">
+                                {{ __('lunarpanel::collection.ai_badge') }}
+                            </x-filament::badge>
+                        @endif
                     </div>
                 </button>
 

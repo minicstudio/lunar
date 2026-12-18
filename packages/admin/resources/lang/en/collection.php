@@ -59,4 +59,24 @@ return [
     'nested_set_item' => [
         'more_actions' => 'More Actions',
     ],
+    'ai_badge' => 'AI',
+    'ai_badge_tooltip' => 'Created by the AI assistant',
+    'ai_tool' => [
+        'label' => 'Create collections',
+        'summary' => [
+            'parent' => 'Parent collection',
+            'visibility' => 'Storefront',
+            'visible' => 'Visible',
+            'hidden' => 'Hidden: disabled in every channel',
+            'none' => 'None',
+            'default' => 'default',
+            'name' => 'Name',
+            'note' => 'Note',
+            'when_created' => 'When created',
+            'no_end' => 'No end',
+        ],
+        'notes' => [
+            'same_name' => '":collection" already has the name of new collection :number.',
+        ],
+    ],
 ];

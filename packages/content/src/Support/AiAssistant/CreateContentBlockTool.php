@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Lunar\Admin\Models\Staff;
 use Lunar\Admin\Support\AiAssistant\AiToolAuditLogger;
+use Lunar\Admin\Support\AiAssistant\TranslatedTexts;
 use Lunar\Content\Database\State\EnsureContentPermissions;
 use Minic\LaravelAiAssistant\Contracts\WriteToolInterface;
 use Minic\LaravelAiAssistant\Exceptions\WriteToolRefusal;

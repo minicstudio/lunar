@@ -33,6 +33,7 @@ use Spatie\MediaLibrary\HasMedia as SpatieHasMedia;
  * @property ?int $parent_id
  * @property string $type
  * @property ?array $attribute_data
+ * @property bool $created_by_ai
  * @property string $sort
  * @property ?Carbon $created_at
  * @property ?Carbon $updated_at
@@ -59,6 +60,7 @@ class Collection extends BaseModel implements Contracts\Collection, HasCustomerG
      */
     protected $casts = [
         'attribute_data' => AsAttributeData::class,
+        'created_by_ai' => 'boolean',
     ];
 
     protected $guarded = [];

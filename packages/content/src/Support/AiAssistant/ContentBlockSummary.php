@@ -3,6 +3,7 @@
 namespace Lunar\Content\Support\AiAssistant;
 
 use Carbon\CarbonImmutable;
+use Lunar\Admin\Support\AiAssistant\TranslatedTexts;
 
 /**
  * The plain-text summary of a content block draft that the staff member approves in the chat,

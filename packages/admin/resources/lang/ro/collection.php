@@ -41,5 +41,24 @@ return [
             ],
         ],
     ],
-
+    'ai_badge' => 'AI',
+    'ai_badge_tooltip' => 'Creată de asistentul AI',
+    'ai_tool' => [
+        'label' => 'Creare colecții',
+        'summary' => [
+            'parent' => 'Colecție părinte',
+            'visibility' => 'Magazin',
+            'visible' => 'Vizibilă',
+            'hidden' => 'Ascunsă: dezactivată în toate canalele',
+            'none' => 'Fără',
+            'default' => 'implicit',
+            'name' => 'Nume',
+            'note' => 'Notă',
+            'when_created' => 'La creare',
+            'no_end' => 'Fără sfârșit',
+        ],
+        'notes' => [
+            'same_name' => '":collection" are deja numele noii colecții :number.',
+        ],
+    ],
 ];

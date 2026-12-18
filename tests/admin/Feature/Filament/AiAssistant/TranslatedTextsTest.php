@@ -1,13 +1,15 @@
 <?php
 
-use Lunar\Content\Support\AiAssistant\InvalidContentRequest;
-use Lunar\Content\Support\AiAssistant\TranslatedTexts;
-use Lunar\Tests\Admin\Feature\Filament\AiAssistant\Content\TestCase;
+use Lunar\Admin\Support\AiAssistant\InvalidToolRequest;
+use Lunar\Admin\Support\AiAssistant\TranslatedTexts;
+use Lunar\Models\Language;
+use Lunar\Tests\Admin\Feature\Filament\AiAssistant\TestCase;
 
 uses(TestCase::class);
 
 beforeEach(function () {
-    $this->setUpContentShop();
+    Language::factory()->create(['code' => 'hu', 'name' => 'Magyar', 'default' => true]);
+    Language::factory()->create(['code' => 'ro', 'name' => 'Română', 'default' => false]);
 });
 
 it('reads one text per shop language in the shop language order', function () {
@@ -23,7 +25,7 @@ it('reads an optional text that is not given as none', function () {
 it('reports a text the assistant must fix', function (array $entries, bool $required, ?int $maxLength, string $problem) {
     try {
         app(TranslatedTexts::class)->parse('text', $entries, $required, $maxLength);
-    } catch (InvalidContentRequest $invalid) {
+    } catch (InvalidToolRequest $invalid) {
         expect($invalid->problems)->toContain($problem);
 
         return;
@@ -44,7 +46,7 @@ it('reports a text the assistant must fix', function (array $entries, bool $requ
 it('reports every problem of the text at once', function () {
     try {
         app(TranslatedTexts::class)->parse('text', ['de=Hallo', 'ro='.str_repeat('a', 11)], required: true, maxLength: 10);
-    } catch (InvalidContentRequest $invalid) {
+    } catch (InvalidToolRequest $invalid) {
         expect($invalid->problems)->toBe([
             'text: "de" is not a shop language. Shop languages: hu (default), ro.',
             'text in ro must be at most 10 characters.',
