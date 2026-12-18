@@ -59,4 +59,24 @@ return [
     'nested_set_item' => [
         'more_actions' => 'Thêm hành động',
     ],
+    'ai_badge' => 'AI',
+    'ai_badge_tooltip' => 'Được tạo bởi trợ lý AI',
+    'ai_tool' => [
+        'label' => 'Tạo bộ sưu tập',
+        'summary' => [
+            'parent' => 'Bộ sưu tập cha',
+            'visibility' => 'Cửa hàng',
+            'visible' => 'Hiển thị',
+            'hidden' => 'Ẩn: bị tắt ở mọi kênh',
+            'none' => 'Không có',
+            'default' => 'mặc định',
+            'name' => 'Tên',
+            'note' => 'Ghi chú',
+            'when_created' => 'Khi tạo',
+            'no_end' => 'Không có ngày kết thúc',
+        ],
+        'notes' => [
+            'same_name' => '":collection" đã có tên của bộ sưu tập mới :number.',
+        ],
+    ],
 ];

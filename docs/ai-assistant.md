@@ -19,7 +19,8 @@ per-project registration is required. It adds three things to the admin panel:
 | Settings view | `packages/admin/resources/views/filament/ai-assistant/settings.blade.php` |
 | Conversation history trait | `Minic\LaravelAiAssistant\Traits\HasAiConversations` on `Lunar\Admin\Models\Staff` |
 | Create discount write tool | `packages/admin/src/Support/AiAssistant/Tools/CreateDiscount/`, registered by `LunarPanelProvider::registerAiAssistantTools()` |
-| Shared write tool code | `packages/admin/src/Support/AiAssistant/` (`AiToolAuditLogger`, `Concerns\ReadsToolArguments`) |
+| Create collections write tool | `packages/admin/src/Support/AiAssistant/Tools/CreateCollections/`, registered by `LunarPanelProvider::registerAiAssistantTools()` |
+| Shared write tool code | `packages/admin/src/Support/AiAssistant/` (`AiToolAuditLogger`, `Concerns\ReadsToolArguments`, `ReferenceResolver` for records named by name, handle, SKU, email or `id:<n>`, `TranslatedTexts` for `code=text` texts in every shop language, and `InvalidToolRequest`, which both throw) |
 | Create announcement and popup write tools | `packages/content/src/Support/AiAssistant/`, registered by `ContentPlugin::register()` for each enabled Content resource |
 
 ## Permissions
@@ -34,7 +35,8 @@ in **Settings → Staff** grouped under `ai`:
 
 Administrators always pass (Lunar's `Gate::after`). The chat page and bubble additionally depend on
 the corresponding toggles in the AI Assistant settings. The [Create discount](#create-discount-tool)
-tool also needs `sales:manage-discounts`, and the [Create announcement and popup](#create-announcement-and-popup-tools)
+tool also needs `sales:manage-discounts`, the [Create collections](#create-collections-tool) tool needs
+`catalog:manage-collections`, and the [Create announcement and popup](#create-announcement-and-popup-tools)
 tools need `content:manage`.
 
 ## Setup
@@ -129,6 +131,148 @@ hold the staff member's chat message, the conversation and tool call IDs, the to
 summary or the message returned to the assistant. The discount's own `lunar` activity entries name
 the staff member as causer, as for a discount created in the admin. A rejected request writes no
 entry; the rejection is kept with the conversation.
+
+## Create collections tool
+
+The assistant can create collections (product categories) from a chat request such as "a Gifts
+collection with For him and For her under it" or "add Sneakers under Shoes, but keep it out of the
+menu". One request creates a whole tree of new collections, under an existing collection or at the
+root of a collection group. The tool (`create_collections`) only creates: it cannot change, move or
+delete existing collections.
+
+**Turning it on.** The tool follows the same **Allow the assistant to make changes** switch as the
+discount tool and has no toggle of its own. It is offered to staff with `ai:chat` and
+`catalog:manage-collections`; administrators always pass.
+
+**The numbered tree.** The assistant numbers the new collections as an outline: `1` and `2` are
+top-level, `1.1` and `1.2` are subcollections of `1`, and `1.1.1` is a subcollection of `1.1`, at any
+depth. Each name is one `number:code=name` entry per collection and shop language, such as
+`1.1:en=For her`. Siblings are created in the order of their numbers. One request creates at most 50
+collections, or at most 10 when it fills attributes, so the summary stays readable. A name is at most
+255 characters.
+
+**Languages and translation.** As for the content tools, every name is given in every shop language,
+each written in its own language whatever language the staff member wrote in: the assistant
+translates the staff member's wording into every other shop language itself, the default one
+included, and the tool refuses a name that lacks a shop language, so the summary shows every
+translation for approval. Each language gets its storefront URL from its name, as for a collection
+created in the admin.
+
+**Attributes.** Besides the name, the tool fills the shop's collection attributes of type
+`TranslatedText`, by handle: one `number:handle:code=text` entry per collection, attribute and
+language, such as `1:heading:en=Gifts for every occasion`. It reads them from the shop, so they differ
+per shop: Lunar installs `description`, and lunar-frontend shops add `heading` and the SEO texts
+`collection-meta-title`, `collection-meta-description` and `collection-meta-keywords`. The tool
+description gives the assistant each one's handle, admin name and group, whether it is required,
+whether it takes Markdown, its limits and its help text. Toggles (such as `fixed-url`) and other
+attribute types are not filled: they stay as for a collection created in the admin.
+
+- **Required attributes** are written by the assistant for every new collection in every shop
+  language, worded from the collection's name and what the staff member said. Optional ones, such as
+  the description, are given only when the staff member asks for them. Each attribute is written for
+  its own purpose, as its help text describes, without repeating the name: a heading, for example, is
+  a short marketing line of its own.
+- **Limits.** Every name and text must pass its attribute's validation rules (such as `min:30|max:60`
+  on the SEO title) in each language, as one text with its length counted in characters, so an
+  accented letter counts once. A text that breaks them is refused with its length and the limit, for
+  example `Collection 1, collection-meta-title (hu): 72 characters, at most 60 allowed`, and the
+  assistant rewrites it.
+- **Rich text.** An attribute the admin edits with a rich text editor (`richtext` or
+  `disable_richtext_toolbar` in its configuration), such as the description, takes Markdown with
+  paragraphs, bold, italic, lists and links. It is stored as HTML, and its rules check that HTML; HTML in
+  the text is escaped, and links that are not safe lose their address. Other attributes are plain text.
+- **No invented facts.** The assistant may word the names, headings, SEO texts and descriptions from
+  the names and what the staff member said, but asks for facts such as prices, discounts, codes or
+  dates instead of inventing them.
+
+**Parent and group.** With a parent, the new top-level collections go under that existing collection,
+after its subcollections, and into its collection group. A parent is named by its name or `id:<n>`;
+when the name matches several collections, the tool sends back each one with its path and ID, and the
+assistant asks which one is meant. Without a parent, the new collections become root collections of a
+collection group, after its existing roots: the shop's only group by default. When the shop has
+several groups, the tool lists them and the assistant asks which one to use (named by its name, handle
+or `id:<n>`).
+
+**Availability period.** The request can say when the new collections become available (`starts_at`)
+and when they stop being available (`ends_at`), for example "from tomorrow" or "for one week". Each is
+`YYYY-MM-DD` or `YYYY-MM-DD HH:MM` in the shop timezone (`app.timezone`), read as for the discount
+tool: a date alone starts at the beginning of that day, or ends at the end of that day. The tool
+description gives the assistant the timezone and today's date and weekday, so it turns relative dates
+into exact ones; it leaves the dates out unless the staff member gives them. The tool sets the start
+and end on the default channels and customer groups that show the collections, as the Availability
+page stores them, so the storefront shows the collections only within the period. Other channels and
+customer groups keep what Lunar gives a new collection. Hidden collections are in no channel, so they
+take no dates. The storefront caches its header menu for up to an hour, so a scheduled collection can
+appear in it, or leave it, up to an hour after its start or end, as with dates set on the
+Availability page.
+
+**Approve or Reject.** As for discounts, the tool checks the request first, and a valid request shows
+a summary in the chat with **Approve** and **Reject**: the parent or group, storefront visibility,
+channels, customer groups, the start and end dates (for visible collections) and Display in header,
+with the defaults marked `(default)`; then each new collection by number, with its name and every
+given attribute in every language, in the edit page's order and labelled with the attribute's admin
+name (after its group's name, such as `SEO › Title`, when it is not in the name's group); then the
+notes. Nothing is written until the staff member clicks Approve. Approve creates the collections only
+if they would still match the summary: when the parent was deleted, a collection with the same name
+was created under it in the meantime, or the given end has passed, nothing is created and the
+assistant gets the reason or the new summary for approval. All the collections of a request are
+created together or not at all. The result lists each new collection with its path, its ID and a link
+to its admin page.
+
+**What it asks about.** The tool refuses, and the assistant asks or corrects itself, when:
+
+- the names are missing, or a names entry is not `number:code=text`;
+- a name or attribute text lacks a shop language, or a name is longer than 255 characters;
+- a subcollection's number has no new collection above it (`2.1` without `2`; collections under an
+  existing collection are numbered `1`, `2`, ... and the collection goes in the parent);
+- an attributes entry is not `number:handle:code=text`, or is given for a number that has no name;
+- an attribute is not one the tool fills: the shop's collections do not have it, it is not a
+  translated text (such as a toggle), or it is the name (the refusal lists the attributes it fills);
+- a new collection lacks a required attribute (one refusal per collection names all it lacks);
+- a name or text breaks its attribute's validation rules;
+- two new collections under the same parent have the same name in a language, ignoring case and
+  repeated spaces;
+- the request has more than 50 collections, or more than 10 when it fills attributes;
+- the parent or group matches no record or several;
+- no group is named and the shop has several, or the shop has no collection group;
+- the named group is not the parent's group;
+- a start or end is not `YYYY-MM-DD` or `YYYY-MM-DD HH:MM`, the end is not after the start (or after
+  now when no start is given), or the end has already passed;
+- a start or end is given for hidden collections (the assistant asks whether they should be hidden,
+  or available from that date);
+- the shop's collection `name` attribute is not a translated text (the tool cannot be used).
+
+Every problem of a request is reported at once. Settings that have a default are never asked about.
+
+**Same name.** When a new top-level collection has the name, in any language, of an existing
+collection under the same parent or at the root of the same group (ignoring case and repeated spaces),
+the summary notes that collection by path and ID, and the assistant points it out. The note does not
+prevent approval.
+
+**Defaults.** Settings the request leaves out get the values of a collection created in the admin:
+
+| Setting | Default |
+| --- | --- |
+| Collection group | The shop's only collection group (root collections only) |
+| Storefront | Visible: enabled from now in the default channels, enabled and visible for the default customer groups. When the staff member asks for hidden collections, they are disabled in every channel, to be enabled later in the admin |
+| Start Date | When created (visible collections only) |
+| End Date | No end (visible collections only) |
+| Display in header | Yes, for every customer group of the collection |
+| Optional text attributes (such as the description) | None, unless the staff member asks for them |
+| Other attribute types (such as the Fixed URL toggle) | Unset, as in the admin |
+
+The storefront resync runs for each new collection after it is saved, as when staff change a
+collection's channel availability (`ModelChannelsUpdated`).
+
+**AI badge.** Collections the tool creates have `created_by_ai` set on `lunar_collections`. The
+collection group's tree shows an **AI** badge next to their name, and their edit page shows it in its
+header, with the tooltip "Created by the AI assistant". Moving or editing a collection in the admin
+keeps its mark; collections created in any other way have no badge.
+
+**Activity log.** Every call writes the same `ai-assistant` activity log entry as the discount tool,
+with `create_collections` as the tool and the first new collection, the top of the new tree, as
+subject. The result in its properties lists every created collection with its ID. Collections have no
+activity log of their own.
 
 ## Create announcement and popup tools
 

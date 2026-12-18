@@ -49,6 +49,7 @@
                     :children="$node['children']"
                     :thumbnail="$node['thumbnail']"
                     :parent="$node['parent_id']"
+                    :created-by-ai="$node['created_by_ai'] ?? false"
             >
             </x-lunarpanel::collections.nested-set-item>
         </div>

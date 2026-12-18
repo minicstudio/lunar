@@ -3,6 +3,7 @@
 namespace Lunar\Content\Support\AiAssistant;
 
 use Lunar\Admin\Support\AiAssistant\AiToolAuditLogger;
+use Lunar\Admin\Support\AiAssistant\TranslatedTexts;
 use Lunar\Content\Filament\Resources\PopupResource;
 use Lunar\Content\Support\PopupDisplayPages;
 

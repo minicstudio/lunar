@@ -87,6 +87,12 @@ This document outlines the key changes and new features in the Admin, Core, Blog
 - Discounts it creates get the new `lunar_discounts.created_by_ai` column (boolean, default false, cast on `Discount`), and the admin discount list shows a sortable **AI** badge column for them.
 - The discount tool's audit logger and argument readers moved to `Lunar\Admin\Support\AiAssistant` (`AiToolAuditLogger`, which replaces `AiDiscountAuditLogger`, and `Concerns\ReadsToolArguments`). The discount tool's behaviour and audit entries do not change.
 
+#### ✨ AI assistant creates collections
+
+- The admin AI assistant gets a `create_collections` write tool (`Lunar\Admin\Support\AiAssistant\Tools\CreateCollections\CreateCollectionsTool`), registered next to `create_discount`. Like the other write tools, it stays off until an administrator turns on **Allow the assistant to make changes** on the AI Assistant settings page, is offered to staff with `catalog:manage-collections` (administrators always), and creates collections only after the staff member approves their summary in the chat. One request creates a numbered tree of new collections and subcollections, under an existing collection or at the root of a collection group, with every name in every shop language. It also fills the shop's translatable text collection attributes by handle (Lunar's `description`; lunar-frontend's `heading` and SEO texts), giving every required one for each new collection and keeping each attribute's `validation_rules` per language, in characters; a request that fills attributes creates at most 10 collections. Toggles and other attribute types are left unset, as in the admin. New collections are visible and shown in the header menu as when created in the admin, unless the staff member asks otherwise. The request can also give when they become and stop being available (`starts_at`, `ends_at`, in `app.timezone`), which the tool sets on the default channel and customer group pivots, as the Availability page does. Every call writes an `ai-assistant` activity log entry. See `docs/ai-assistant.md`.
+- Collections it creates get `lunar_collections.created_by_ai` (see the Core package), and the collection group's tree and the collection edit page header show an **AI** badge for them.
+- `ReferenceResolver` moved from `Lunar\Admin\Support\AiAssistant\Tools\CreateDiscount` to `Lunar\Admin\Support\AiAssistant` and also resolves collection groups. `TranslatedTexts` moved from `Lunar\Content\Support\AiAssistant` to `Lunar\Admin\Support\AiAssistant`. Both now throw the new `Lunar\Admin\Support\AiAssistant\InvalidToolRequest`. The discount and content tools' behaviour does not change; update any code that imports these classes from their old namespaces.
+
 #### 💻 Host responsibilities
 
 - Run `php artisan migrate` to add `lunar_discounts.created_by_ai`.
@@ -123,6 +129,10 @@ This document outlines the key changes and new features in the Admin, Core, Blog
 - Admin: the product **Media** page shows a **Videos** table below **Images** (`Lunar\Admin\Support\RelationManagers\VideoMediaRelationManager`). Staff upload a video with a name (default: the product name, also used for the file name as for images) and an optional poster (validated like product images, converted to WebP), edit the name, replace or remove the poster, reorder, open and delete videos. Videos have no Primary toggle. The upload is checked by `Lunar\Admin\Rules\SecureVideoUploadRule` (content type detected from the file, extension, dangerous double extensions, null bytes). Video changes do not dispatch `ModelMediaUpdated`, so Klaviyo does not re-sync the product. Extensions registered for `MediaRelationManager` do not apply to the Videos table.
 - Admin: the variant **Media** page shows a **Videos** table below the variant images (`Lunar\Admin\Filament\Resources\ProductVariantResource\RelationManagers\VariantVideosRelationManager`), to attach product videos (with pivot `primary` false), detach and reorder them. The same video can be attached to several variants. The variant image attach list offers only product images.
 
+#### ✨ AI-created collections
+
+- New column `lunar_collections.created_by_ai` (boolean, default `false`, cast on `Collection`). It marks the collections the admin AI assistant's `create_collections` tool created (see the Admin package). Admin forms and tree moves never set or change it, and older code ignores it.
+
 #### ⚠️ Behavior changes
 
 - Order split: new orders keep the original order's `traffic_source` meta (`SplitOrder::COPIED_META_KEYS`), written on carts by the analytics package. An original without it gives new orders without it.
@@ -139,6 +149,7 @@ This document outlines the key changes and new features in the Admin, Core, Blog
 
 #### 💻 Host responsibilities
 
+- Run `php artisan migrate` to add `lunar_collections.created_by_ai` (boolean, default `false`); existing collections stay unmarked.
 - Add `Lunar\Pipelines\Cart\ApplyDiscountFreeShipping::class` to the published `pipelines.cart` in `config/lunar/cart.php`, directly before `CalculateTax::class` (or before the host's own tax stage), in whatever order `ApplyDiscounts` and `ApplyShipping` run. Without it, free-shipping discounts are recorded and the storefront labels options "FREE", but shipping is charged.
 - The storefront (`lunar-frontend`) labels shipping options and rows from `freeShippingDiscount` and `shippingDiscountTotal`; option prices from `ShippingManifest::getOptions()` are unchanged.
 - Product videos above 12 MB need larger upload limits on the host, otherwise the upload fails with a generic error before the shop's video limit is checked. Raise all of them to at least `lunar.media.videos.max_file_size` (50 MB by default):

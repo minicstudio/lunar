@@ -1,6 +1,6 @@
 <?php
 
-namespace Lunar\Content\Support\AiAssistant;
+namespace Lunar\Admin\Support\AiAssistant;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -52,7 +52,7 @@ final class TranslatedTexts
      * @param  int|null  $maxLength  The most characters one language's text may have.
      * @return array<string, string> Language code => text, in the shop's language order; empty when not given.
      *
-     * @throws InvalidContentRequest Listing every problem of the parameter.
+     * @throws InvalidToolRequest Listing every problem of the parameter.
      */
     public function parse(string $key, array $entries, bool $required, ?int $maxLength = null): array
     {
@@ -63,7 +63,7 @@ final class TranslatedTexts
 
         if ($entries === []) {
             if ($required) {
-                throw InvalidContentRequest::because("{$key} is missing: write it from what the user asked for, in every shop language ({$this->describe()}), or ask the user what it should say.");
+                throw InvalidToolRequest::because("{$key} is missing: write it from what the user asked for, in every shop language ({$this->describe()}), or ask the user what it should say.");
             }
 
             return [];
@@ -111,7 +111,7 @@ final class TranslatedTexts
         }
 
         if ($problems !== []) {
-            throw new InvalidContentRequest($problems);
+            throw new InvalidToolRequest($problems);
         }
 
         return $codes->values()

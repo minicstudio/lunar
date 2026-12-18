@@ -1,13 +1,14 @@
 <?php
 
-use Lunar\Admin\Support\AiAssistant\Tools\CreateDiscount\InvalidDiscountRequest;
-use Lunar\Admin\Support\AiAssistant\Tools\CreateDiscount\ReferenceResolver;
+use Lunar\Admin\Support\AiAssistant\InvalidToolRequest;
+use Lunar\Admin\Support\AiAssistant\ReferenceResolver;
 use Lunar\FieldTypes\Text;
 use Lunar\FieldTypes\TranslatedText;
 use Lunar\Models\Attribute;
 use Lunar\Models\Brand;
 use Lunar\Models\Channel;
 use Lunar\Models\Collection;
+use Lunar\Models\CollectionGroup;
 use Lunar\Models\Customer;
 use Lunar\Models\CustomerGroup;
 use Lunar\Models\Product;
@@ -57,7 +58,7 @@ function resolverTestProblem(ReferenceResolver $resolver, string $kind, string $
 {
     try {
         $resolver->resolve($kind, $reference);
-    } catch (InvalidDiscountRequest $unresolved) {
+    } catch (InvalidToolRequest $unresolved) {
         return $unresolved->problems[0];
     }
 
@@ -177,6 +178,25 @@ it('resolves a customer group by handle, name or id, and refuses an unknown or a
         ->and($this->resolver->resolve(ReferenceResolver::CUSTOMER_GROUP, "id:{$wholesale->id}")->is($wholesale))->toBeTrue()
         ->and(resolverTestProblem($this->resolver, ReferenceResolver::CUSTOMER_GROUP, 'Staff'))->toBe('No customer group matches "Staff".')
         ->and(resolverTestProblem($this->resolver, ReferenceResolver::CUSTOMER_GROUP, 'VIP'))->toContain('"VIP" matches several customer groups: ');
+});
+
+it('resolves a collection group by handle, name or id, labelled with its name and id', function () {
+    $main = CollectionGroup::factory()->create(['name' => 'Main', 'handle' => 'main']);
+    CollectionGroup::factory()->create(['name' => 'Brands', 'handle' => 'brand-pages']);
+
+    expect($this->resolver->resolve(ReferenceResolver::COLLECTION_GROUP, 'main')->is($main))->toBeTrue()
+        ->and($this->resolver->resolve(ReferenceResolver::COLLECTION_GROUP, 'MAIN')->is($main))->toBeTrue()
+        ->and($this->resolver->resolve(ReferenceResolver::COLLECTION_GROUP, 'Brands')->handle)->toBe('brand-pages')
+        ->and($this->resolver->resolve(ReferenceResolver::COLLECTION_GROUP, "id:{$main->id}")->is($main))->toBeTrue()
+        ->and($this->resolver->label($main))->toBe("Main (id:{$main->id})");
+});
+
+it('refuses an unknown or ambiguous collection group', function () {
+    CollectionGroup::factory()->create(['name' => 'Outlet', 'handle' => 'outlet-ro']);
+    CollectionGroup::factory()->create(['name' => 'Outlet RO', 'handle' => 'outlet']);
+
+    expect(resolverTestProblem($this->resolver, ReferenceResolver::COLLECTION_GROUP, 'Footer'))->toBe('No collection group matches "Footer".')
+        ->and(resolverTestProblem($this->resolver, ReferenceResolver::COLLECTION_GROUP, 'outlet'))->toContain('"outlet" matches several collection groups: ');
 });
 
 it('resolves a customer by name, company name, email or id, and refuses an unknown or ambiguous one', function () {

@@ -67,6 +67,7 @@ class CollectionTreeView extends Widget implements HasActions, HasForms
                 'thumbnail' => $collection->thumbnail?->getUrl('small'),
                 'children' => [],
                 'children_count' => $collection->children_count,
+                'created_by_ai' => $collection->created_by_ai,
             ]
         )->toArray();
     }

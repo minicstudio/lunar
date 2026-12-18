@@ -1,6 +1,6 @@
 <?php
 
-namespace Lunar\Admin\Support\AiAssistant\Tools\CreateDiscount;
+namespace Lunar\Admin\Support\AiAssistant;
 
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,6 +11,7 @@ use Lunar\Admin\Support\Concerns\RelationManagers\SearchesCollections;
 use Lunar\Models\Brand;
 use Lunar\Models\Channel;
 use Lunar\Models\Collection;
+use Lunar\Models\CollectionGroup;
 use Lunar\Models\Contracts\Collection as CollectionContract;
 use Lunar\Models\Contracts\Customer as CustomerContract;
 use Lunar\Models\Contracts\Product as ProductContract;
@@ -31,6 +32,8 @@ final class ReferenceResolver
     public const VARIANT = 'variant';
 
     public const COLLECTION = 'collection';
+
+    public const COLLECTION_GROUP = 'collection_group';
 
     public const BRAND = 'brand';
 
@@ -55,7 +58,7 @@ final class ReferenceResolver
      *
      * @param  string  $kind  One of this class's kind constants.
      *
-     * @throws InvalidDiscountRequest When the reference matches no record or several records.
+     * @throws InvalidToolRequest When the reference matches no record or several records.
      */
     public function resolve(string $kind, string $reference): Model
     {
@@ -70,13 +73,13 @@ final class ReferenceResolver
         }
 
         if ($candidates->isEmpty()) {
-            throw InvalidDiscountRequest::because("No {$this->noun($kind)} matches \"{$reference}\".");
+            throw InvalidToolRequest::because("No {$this->noun($kind)} matches \"{$reference}\".");
         }
 
         $listed = $candidates->take(self::MAX_CANDIDATES)->map(fn (Model $record): string => $this->label($record))->implode(', ');
         $more = $candidates->count() > self::MAX_CANDIDATES ? ' and others' : '';
 
-        throw InvalidDiscountRequest::because(
+        throw InvalidToolRequest::because(
             "\"{$reference}\" matches several {$this->noun($kind, plural: true)}: {$listed}{$more}. Ask the user which one they mean and refer to it as id:<n>."
         );
     }
@@ -113,6 +116,7 @@ final class ReferenceResolver
             self::PRODUCT => $this->products($reference),
             self::VARIANT => ProductVariant::modelClass()::query()->with('product')->where('sku', $reference)->get(),
             self::COLLECTION => $this->collections($reference),
+            self::COLLECTION_GROUP => $this->byHandleOrName(CollectionGroup::modelClass()::query()->get(), $reference),
             self::BRAND => $this->brands($reference),
             self::CHANNEL => $this->byHandleOrName(Channel::modelClass()::query()->get(), $reference),
             self::CUSTOMER_GROUP => $this->byHandleOrName(CustomerGroup::modelClass()::query()->get(), $reference),
@@ -280,6 +284,7 @@ final class ReferenceResolver
             self::PRODUCT => Product::modelClass(),
             self::VARIANT => ProductVariant::modelClass(),
             self::COLLECTION => Collection::modelClass(),
+            self::COLLECTION_GROUP => CollectionGroup::modelClass(),
             self::BRAND => Brand::modelClass(),
             self::CHANNEL => Channel::modelClass(),
             self::CUSTOMER_GROUP => CustomerGroup::modelClass(),

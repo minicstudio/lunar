@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Lunar\Admin\Support\AiAssistant\Concerns\ReadsToolArguments;
+use Lunar\Admin\Support\AiAssistant\InvalidToolRequest;
+use Lunar\Admin\Support\AiAssistant\ReferenceResolver;
 use Lunar\DiscountTypes\AdvancedAmountOff;
 use Lunar\DiscountTypes\BuyXGetY;
 use Lunar\Models\Channel;
@@ -620,7 +622,7 @@ final class DiscountDraftFactory
     {
         try {
             return $this->references->resolve($kind, $reference);
-        } catch (InvalidDiscountRequest $unresolved) {
+        } catch (InvalidToolRequest $unresolved) {
             array_push($this->problems, ...$unresolved->problems);
 
             return null;
