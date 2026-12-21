@@ -217,7 +217,7 @@ This group revises the finished groups 3–5. The request can give when the new 
 ## 7. Integration checks
 
 - [x] 7.1 After group 6, run again the admin suite (`php -d memory_limit=-1 vendor/bin/pest --testsuite admin --parallel --passthru-php="-d memory_limit=-1"`; `phpunit.xml` stops on the first failure, so use a temporary copy with `stopOnFailure="false"`), `vendor/bin/phpstan analyse --memory-limit=-1 --no-progress`, and `vendor/bin/pint --test` on the changed paths. Verify there are no failures or errors beyond the known pre-existing ones (compare with main when in doubt).
-- [ ] 7.2 Test end to end on `webshop-demo.test`, a lerd site with lunar-frontend's collection attributes:
+- [x] 7.2 Test end to end on `webshop-demo.test`, a lerd site with lunar-frontend's collection attributes:
   - Since 2026-12-18 it installs lunar from GitHub, so first ask the user how to point it at this checkout.
   - Take a lerd `db snapshot` first, ask before running `composer update` there, and have the user log in to the admin.
   - Run `migrate` and turn on **Allow the assistant to make changes**.

@@ -47,6 +47,7 @@ return [
         'visits' => 'Visits',
         'carts' => 'Carts',
         'orders' => 'Orders',
+        'order_share' => 'Order share',
         'order_value' => 'Order value',
         'order_rate' => 'Order rate',
         'landing_path' => 'Landing page',

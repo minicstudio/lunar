@@ -47,6 +47,7 @@ return [
         'visits' => 'Látogatások',
         'carts' => 'Kosarak',
         'orders' => 'Rendelések',
+        'order_share' => 'Rendelési részarány',
         'order_value' => 'Rendelési érték',
         'order_rate' => 'Rendelési arány',
         'landing_path' => 'Érkezési oldal',

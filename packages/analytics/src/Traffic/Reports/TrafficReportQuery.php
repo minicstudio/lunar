@@ -19,7 +19,9 @@ use Lunar\Models\Cart;
  * traffic source) and orders by `placed_at` (only placed orders that count).
  * The funnel compares these totals per source and medium; it does not follow
  * individual visits. Order value is `total - shipping_total`, summed without
- * currency conversion, like the dashboard.
+ * currency conversion, like the dashboard. A funnel row's share of orders
+ * divides its orders by all orders that count, those without a source
+ * included, so the shares match the order total.
  *
  * Which orders count, and which carts and visits are left out because of
  * their orders, follows `CountedOrders`.
@@ -235,12 +237,15 @@ class TrafficReportQuery
     }
 
     /**
-     * Visits, carts, orders, order value and order rate per source and medium.
+     * Visits, carts, orders, order value, order rate and share of orders per
+     * source and medium.
      *
      * Rows are ordered by visits, then orders. Orders without a source form
-     * the unknown row, last, with no visits, carts or order rate.
+     * the unknown row, last, with no visits, carts or order rate. The share of
+     * orders divides a row's orders by the orders of all rows, the unknown
+     * row's included; it is null when the period has no orders that count.
      *
-     * @return list<array{key: string, source: ?string, medium: ?string, visits: ?int, carts: ?int, orders: int, order_value: int, order_rate: ?float}>
+     * @return list<array{key: string, source: ?string, medium: ?string, visits: ?int, carts: ?int, orders: int, order_value: int, order_rate: ?float, order_share: ?float}>
      */
     public function funnel(): array
     {
@@ -258,6 +263,7 @@ class TrafficReportQuery
                 'orders' => 0,
                 'order_value' => 0,
                 'order_rate' => null,
+                'order_share' => null,
             ];
 
             return $key;
@@ -284,6 +290,7 @@ class TrafficReportQuery
                     'orders' => 0,
                     'order_value' => 0,
                     'order_rate' => null,
+                    'order_share' => null,
                 ];
                 $unknown['orders'] += $orders['orders'];
                 $unknown['order_value'] += $orders['order_value'];
@@ -307,6 +314,12 @@ class TrafficReportQuery
 
         if ($unknown !== null) {
             $funnel[] = $unknown;
+        }
+
+        $allOrders = array_sum(array_column($funnel, 'orders'));
+
+        foreach ($funnel as $index => $values) {
+            $funnel[$index]['order_share'] = $this->rate($values['orders'], $allOrders);
         }
 
         return $funnel;
@@ -374,11 +387,11 @@ class TrafficReportQuery
     }
 
     /**
-     * Orders divided by visits or carts, or null when there are none.
+     * Orders divided by visits, carts or all orders, or null when there are none.
      */
-    protected function rate(int $orders, int $visitsOrCarts): ?float
+    protected function rate(int $orders, int $divisor): ?float
     {
-        return $visitsOrCarts > 0 ? $orders / $visitsOrCarts : null;
+        return $divisor > 0 ? $orders / $divisor : null;
     }
 
     /**
