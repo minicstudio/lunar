@@ -5,6 +5,7 @@ namespace Lunar\Admin\Support\AiAssistant\Tools\CreateDiscount;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Lunar\Admin\Support\AiAssistant\ReferenceResolver;
 use Lunar\Models\Contracts\Brand as BrandContract;
 use Lunar\Models\Contracts\Collection as CollectionContract;
 use Lunar\Models\Contracts\ProductVariant as ProductVariantContract;

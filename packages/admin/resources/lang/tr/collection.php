@@ -41,5 +41,24 @@ return [
             ],
         ],
     ],
-
+    'ai_badge' => 'YZ',
+    'ai_badge_tooltip' => 'Yapay zekâ asistanı tarafından oluşturuldu',
+    'ai_tool' => [
+        'label' => 'Koleksiyon oluştur',
+        'summary' => [
+            'parent' => 'Üst koleksiyon',
+            'visibility' => 'Mağaza',
+            'visible' => 'Görünür',
+            'hidden' => 'Gizli: tüm kanallarda devre dışı',
+            'none' => 'Yok',
+            'default' => 'varsayılan',
+            'name' => 'Ad',
+            'note' => 'Not',
+            'when_created' => 'Oluşturulduğunda',
+            'no_end' => 'Bitiş yok',
+        ],
+        'notes' => [
+            'same_name' => '":collection" zaten :number numaralı yeni koleksiyonun adını taşıyor.',
+        ],
+    ],
 ];

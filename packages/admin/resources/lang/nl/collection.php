@@ -59,4 +59,24 @@ return [
     'nested_set_item' => [
         'more_actions' => 'Meer acties',
     ],
+    'ai_badge' => 'AI',
+    'ai_badge_tooltip' => 'Aangemaakt door de AI-assistent',
+    'ai_tool' => [
+        'label' => 'Collecties aanmaken',
+        'summary' => [
+            'parent' => 'Bovenliggende collectie',
+            'visibility' => 'Webwinkel',
+            'visible' => 'Zichtbaar',
+            'hidden' => 'Verborgen: uitgeschakeld in elk kanaal',
+            'none' => 'Geen',
+            'default' => 'standaard',
+            'name' => 'Naam',
+            'note' => 'Opmerking',
+            'when_created' => 'Bij aanmaken',
+            'no_end' => 'Geen einde',
+        ],
+        'notes' => [
+            'same_name' => '":collection" heeft al de naam van nieuwe collectie :number.',
+        ],
+    ],
 ];

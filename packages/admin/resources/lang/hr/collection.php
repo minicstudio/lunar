@@ -44,5 +44,24 @@ return [
             ],
         ],
     ],
-
+    'ai_badge' => 'AI',
+    'ai_badge_tooltip' => 'Izradio AI asistent',
+    'ai_tool' => [
+        'label' => 'Izradi kolekcije',
+        'summary' => [
+            'parent' => 'Nadređena kolekcija',
+            'visibility' => 'Trgovina',
+            'visible' => 'Vidljivo',
+            'hidden' => 'Skriveno: onemogućeno u svim kanalima',
+            'none' => 'Nema',
+            'default' => 'zadano',
+            'name' => 'Naziv',
+            'note' => 'Napomena',
+            'when_created' => 'Pri izradi',
+            'no_end' => 'Bez kraja',
+        ],
+        'notes' => [
+            'same_name' => '":collection" već ima naziv nove kolekcije :number.',
+        ],
+    ],
 ];

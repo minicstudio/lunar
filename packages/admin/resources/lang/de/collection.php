@@ -44,5 +44,24 @@ return [
             ],
         ],
     ],
-
+    'ai_badge' => 'KI',
+    'ai_badge_tooltip' => 'Vom KI-Assistenten erstellt',
+    'ai_tool' => [
+        'label' => 'Sammlungen erstellen',
+        'summary' => [
+            'parent' => 'Übergeordnete Sammlung',
+            'visibility' => 'Shop',
+            'visible' => 'Sichtbar',
+            'hidden' => 'Ausgeblendet: in allen Kanälen deaktiviert',
+            'none' => 'Keine',
+            'default' => 'Standard',
+            'name' => 'Name',
+            'note' => 'Hinweis',
+            'when_created' => 'Bei Erstellung',
+            'no_end' => 'Kein Ende',
+        ],
+        'notes' => [
+            'same_name' => '":collection" hat bereits den Namen der neuen Sammlung :number.',
+        ],
+    ],
 ];

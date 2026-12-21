@@ -35,6 +35,7 @@ use Lunar\Admin\Filament\Resources\SessionReplayResource;
 use Lunar\Admin\Listeners\FilamentUpgradedListener;
 use Lunar\Admin\Models\Staff;
 use Lunar\Admin\Support\ActivityLog\Manifest as ActivityLogManifest;
+use Lunar\Admin\Support\AiAssistant\Tools\CreateCollections\CreateCollectionsTool;
 use Lunar\Admin\Support\AiAssistant\Tools\CreateDiscount\CreateDiscountTool;
 use Lunar\Admin\Support\Forms\AttributeData;
 use Lunar\Admin\Support\Orders\OrderInvoicePdf;
@@ -144,9 +145,9 @@ class LunarPanelProvider extends ServiceProvider
     }
 
     /**
-     * Give the AI assistant the create_discount tool, when the installed laravel-ai-assistant
-     * supports write tools. The tool is added once the assistant's tool registry is first
-     * resolved, so requests that never use the assistant do not build it.
+     * Give the AI assistant the create_discount and create_collections tools, when the installed
+     * laravel-ai-assistant supports write tools. The tools are added once the assistant's tool
+     * registry is first resolved, so requests that never use the assistant do not build them.
      */
     protected function registerAiAssistantTools(): void
     {
@@ -156,7 +157,10 @@ class LunarPanelProvider extends ServiceProvider
 
         $this->callAfterResolving(
             ToolRegistry::class,
-            fn (ToolRegistry $registry) => $registry->register($this->app->make(CreateDiscountTool::class)),
+            function (ToolRegistry $registry): void {
+                $registry->register($this->app->make(CreateDiscountTool::class));
+                $registry->register($this->app->make(CreateCollectionsTool::class));
+            },
         );
     }
 

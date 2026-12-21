@@ -5,6 +5,8 @@ namespace Lunar\Content\Support\AiAssistant;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Lunar\Admin\Support\AiAssistant\Concerns\ReadsToolArguments;
+use Lunar\Admin\Support\AiAssistant\InvalidToolRequest;
+use Lunar\Admin\Support\AiAssistant\TranslatedTexts;
 
 /**
  * Validates the arguments of a content block tool and builds its draft. Every problem is
@@ -129,7 +131,7 @@ abstract class ContentBlockDraftFactory
     {
         try {
             return $this->texts->parse($key, $this->strings($params, $key), $required, $maxLength);
-        } catch (InvalidContentRequest $invalid) {
+        } catch (InvalidToolRequest $invalid) {
             array_push($this->problems, ...$invalid->problems);
 
             return [];

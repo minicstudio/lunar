@@ -5,6 +5,8 @@ namespace Lunar\Admin\Filament\Resources\CollectionResource\Pages;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\HtmlString;
 use Lunar\Admin\Filament\Resources\CollectionGroupResource;
 use Lunar\Admin\Filament\Resources\CollectionResource;
 use Lunar\Admin\Support\Pages\BaseEditRecord;
@@ -21,6 +23,25 @@ class EditCollection extends BaseEditRecord
     public function getTitle(): string|Htmlable
     {
         return __('lunarpanel::collection.pages.edit.label');
+    }
+
+    /**
+     * The AI badge for a collection the AI assistant created, before any subheading of the page.
+     */
+    public function getSubheading(): string|Htmlable|null
+    {
+        $subheading = parent::getSubheading();
+
+        if (! $this->getRecord()->created_by_ai) {
+            return $subheading;
+        }
+
+        $badge = Blade::render('<x-filament::badge :tooltip="$tooltip">{{ $label }}</x-filament::badge>', [
+            'label' => __('lunarpanel::collection.ai_badge'),
+            'tooltip' => __('lunarpanel::collection.ai_badge_tooltip'),
+        ]);
+
+        return new HtmlString($badge.e($subheading));
     }
 
     public static function getNavigationLabel(): string
