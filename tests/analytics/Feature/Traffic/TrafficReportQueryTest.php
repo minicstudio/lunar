@@ -58,6 +58,26 @@ function reportOrder(?array $source, ?string $placedAt, array $attributes = []):
     ], $attributes));
 }
 
+/**
+ * @param  ?array{source: string, medium: ?string}  $source
+ */
+function reportOrders(int $count, ?array $source, string $placedAt): void
+{
+    foreach (range(1, $count) as $i) {
+        reportOrder($source, $placedAt);
+    }
+}
+
+/**
+ * Each funnel row's share of orders, keyed by row key.
+ *
+ * @return array<string, ?float>
+ */
+function orderShares(): array
+{
+    return array_column(octoberReport()->funnel(), 'order_share', 'key');
+}
+
 function facebookSocial(): array
 {
     return ['source' => 'facebook', 'medium' => 'social'];
@@ -499,6 +519,7 @@ test('orders without a source form the unknown row, and carts without a source a
         'orders' => 2,
         'order_value' => 17000,
         'order_rate' => null,
+        'order_share' => 1.0,
     ])->and($report->totals())->toMatchArray([
         'visits' => 5,
         'carts' => 1,
@@ -531,6 +552,75 @@ test('the cart order rate is null without carts with a source', function () {
     reportOrder(null, '2026-10-03 10:00');
 
     expect(octoberReport()->totals()['cart_order_rate'])->toBeNull();
+});
+
+test('each source and the unknown row show their share of the period\'s orders', function () {
+    reportOrders(84, googleOrganic(), '2026-10-02 10:00');
+    reportOrders(46, ['source' => 'google', 'medium' => 'cpc'], '2026-10-02 10:00');
+    reportOrders(30, facebookSocial(), '2026-10-03 10:00');
+    reportOrders(20, ['source' => 'direct', 'medium' => 'none'], '2026-10-04 10:00');
+    reportOrders(20, null, '2026-10-05 10:00');
+
+    expect(orderShares())->toBe([
+        "google\0organic" => 0.42,
+        "google\0cpc" => 0.23,
+        "facebook\0social" => 0.15,
+        "direct\0none" => 0.1,
+        TrafficReportQuery::UNKNOWN_KEY => 0.1,
+    ])->and(octoberReport()->totals()['orders'])->toBe(200);
+});
+
+test('each medium of a source has its own share of orders', function () {
+    reportOrders(3, googleOrganic(), '2026-10-02 10:00');
+    reportOrders(1, ['source' => 'google', 'medium' => 'cpc'], '2026-10-02 10:00');
+
+    expect(orderShares())->toBe([
+        "google\0organic" => 0.75,
+        "google\0cpc" => 0.25,
+    ]);
+});
+
+test('a source with visits but no orders has a share of orders of 0', function () {
+    reportVisits(50, 'facebook', 'social', '2026-10-02 10:00');
+    reportOrders(4, googleOrganic(), '2026-10-03 10:00');
+
+    expect(orderShares())->toBe([
+        "facebook\0social" => 0.0,
+        "google\0organic" => 1.0,
+    ]);
+});
+
+test('an order moved to test-order is left out of the shares of orders', function () {
+    reportOrders(3, facebookSocial(), '2026-10-02 10:00');
+    reportOrder(facebookSocial(), '2026-10-02 11:00', ['status' => 'test-order']);
+    reportOrder(null, '2026-10-03 10:00');
+
+    expect(orderShares())->toBe([
+        "facebook\0social" => 0.75,
+        TrafficReportQuery::UNKNOWN_KEY => 0.25,
+    ]);
+});
+
+test('a split order counts once in the shares of orders', function () {
+    $original = reportOrderOf(reportCartOf(reportVisit(facebookSocial(), '2026-10-02 09:00')), '2026-10-02 10:00');
+    splitReportOrder($original, '2026-10-03 10:00', ['payment-received', 'payment-received']);
+    reportOrder(googleOrganic(), '2026-10-04 10:00');
+
+    expect(orderShares())->toBe([
+        "facebook\0social" => 0.5,
+        "google\0organic" => 0.5,
+    ]);
+});
+
+test('a period without orders that count shows no share of orders', function () {
+    reportVisits(5, 'google', 'organic', '2026-10-02 10:00');
+    reportCart(googleOrganic(), '2026-10-02 10:00');
+    reportVisits(2, 'facebook', 'social', '2026-10-03 10:00');
+
+    expect(orderShares())->toBe([
+        "google\0organic" => null,
+        "facebook\0social" => null,
+    ]);
 });
 
 test('landing pages are ordered by visits', function () {

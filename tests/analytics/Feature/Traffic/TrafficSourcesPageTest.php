@@ -248,7 +248,24 @@ test('the funnel table shows each source with its order rate and the unknown row
     ]);
 
     Livewire::test(TrafficSourceFunnelTable::class, octoberFilters())
-        ->assertSeeInOrder(['Google', 'Organic search', 'Facebook', 'Social', '30', '6', '3', '10.0%', 'Direct', 'Unknown']);
+        ->assertSeeInOrder(['Orders', 'Share of orders', 'Order value', 'Order rate'])
+        ->assertSeeInOrder(['Google', 'Organic search', 'Facebook', 'Social', '30', '6', '3', '75.0%', '10.0%', 'Direct', 'Unknown', '25.0%'])
+        ->assertTableColumnStateSet('order_share', 0.75, "facebook\0social");
+});
+
+test('the funnel table shows no share of orders for a period without orders that count', function () {
+    $this->actingAs($this->makeStaff(admin: true), 'staff');
+
+    TrafficVisit::factory()->count(5)->create(['source' => 'google', 'medium' => 'organic', 'created_at' => '2026-10-02 10:00:00']);
+    Order::factory()->create([
+        'meta' => ['traffic_source' => ['visit_id' => 999, 'source' => 'google', 'medium' => 'organic', 'campaign' => null]],
+        'status' => 'test-order',
+        'placed_at' => '2026-10-03 10:00:00',
+    ]);
+
+    Livewire::test(TrafficSourceFunnelTable::class, octoberFilters())
+        ->assertTableColumnStateSet('order_share', null, "google\0organic")
+        ->assertSeeInOrder(['Organic search', '5', '0', '—', '0.0%']);
 });
 
 test('the landing pages table lists the most visited first', function () {
