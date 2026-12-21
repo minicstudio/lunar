@@ -27,6 +27,17 @@
 
   Verify with `php -d memory_limit=-1 vendor/bin/pest tests/analytics/Feature/Traffic/TrafficSourcesPageTest.php` and by opening **Analytics → Traffic sources** in the admin: the column shows after "Orders", and the shares add up to about 100%.
 
+- [x] 2.2 Rename the share column, move it and show it with two decimals, as design.md ("Wording that cannot be confused with the order rate", "Place the column second to last", "Show the share with two decimals") describes:
+  - **Translations.** Change `columns.order_share` in `packages/analytics/resources/lang/{en,hu,ro}/traffic.php` to "Order share", "Rendelési részarány", "Pondere comenzi".
+  - **Column.** In `TrafficSourceFunnelTable`, move `TextColumn::make('order_share')` after `order_value`, directly before `order_rate`, and format it with `formatOrderRate(…, 2)`. Reorder the class docblock list to match.
+  - **Formatter.** In `InteractsWithTrafficReport`, give `formatOrderRate()` an `int $decimals = 1` parameter and update its PHPDoc. Its other callers do not change.
+  - **Tests** in `tests/analytics/Feature/Traffic/TrafficSourcesPageTest.php`:
+    - in `the funnel table shows each source with its order rate and the unknown row`, expect the headers in the order Orders, Order value, Order share, Order rate. Expect the Facebook row's share as `75.00%` before its order rate `10.0%`, and the Unknown row's share as `25.00%`. Add `assertDontSee('10.00%')` so the order rate keeps one decimal;
+    - add a test for the spec scenario "Share shown with two decimals": 2 `google` / `organic` orders and 1 `facebook` / `social` order show `66.67%` and `33.33%`.
+  - **Changelog.** In `docs/changelog/2026-12-18.md`, update the LFP-968 entry: the column is called "Order share", sits before "Order rate" and shows two decimals. The branch is not merged yet, so the entry stays in that day's file.
+
+  Verify with `php -d memory_limit=-1 vendor/bin/pest tests/analytics/Feature/Traffic/TrafficSourcesPageTest.php` and in the admin under **Analytics → Traffic sources**: the "Rendelési részarány" column shows between "Rendelési érték" and "Rendelési arány" with two decimals, and the order rate keeps one decimal.
+
 ## 3. Integration check
 
 - [x] 3.1 Run `vendor/bin/pint --dirty --format agent`, then `php -d memory_limit=-1 vendor/bin/pest --testsuite analytics`, and confirm the whole analytics suite passes, including the conversions tests that compare their purchases with the traffic report's order total. Then run `openspec validate add-traffic-order-share --strict` and confirm it passes.

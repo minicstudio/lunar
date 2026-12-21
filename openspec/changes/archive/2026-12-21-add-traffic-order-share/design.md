@@ -6,7 +6,7 @@ See proposal.md (Why) and the delta spec for the requirement. The parts of the c
 
 - `TrafficReportQuery::funnel()` builds one row per source and medium from `visitsBySource()`, `cartsBySource()` and `ordersBySource()`. It adds the unknown row (orders without a source) last, then computes each row's `order_rate`. `ordersBySource()` already returns only the orders that count, with each split order counted once, as `CountedOrders::placedQuery()` defines.
 - `TrafficReportQuery::totals()` sums `funnel()`. Its `orders` value is the sum of the orders of every row, including the unknown row. It is the figure the "Orders" stat shows.
-- `TrafficSourceFunnelTable` is a Filament `TableWidget` over the array records `funnel()` returns. It formats rates with `InteractsWithTrafficReport::formatOrderRate()`, which shows a value from 0 to 1 as a percentage with one decimal ("10.0%"), or null.
+- `TrafficSourceFunnelTable` is a Filament `TableWidget` over the array records `funnel()` returns. It formats rates with `InteractsWithTrafficReport::formatOrderRate()`, which shows a value from 0 to 1 as a percentage with one decimal ("10.0%"), or null. It also formats the order rate and cart order rate stats.
 - The only consumers of `funnel()` rows are `totals()`, the table widget and tests. lunar-frontend does not read them.
 
 ## Goals / Non-Goals
@@ -18,7 +18,7 @@ See proposal.md (Why) and the delta spec for the requirement. The parts of the c
 
 **Non-Goals:**
 
-- Making the shown shares add up to exactly 100.0%. Each share is rounded on its own.
+- Making the shown shares add up to exactly 100.00%. Each share is rounded on its own.
 - Changing any existing column, stat or rate.
 
 ## Decisions
@@ -30,28 +30,32 @@ See proposal.md (Why) and the delta spec for the requirement. The parts of the c
 - Alternative: compute it in the widget from `totals()`. That puts report logic in the UI and leaves the query's rows incomplete for tests and any later consumer. Rejected.
 - Alternative: run a separate count query for the total. That adds a query and a second definition of "orders that count". Rejected.
 
-### Place the column after "Orders"
+### Place the column second to last
 
-The column order becomes: Source, Medium, Visits, Carts, Orders, **Share of orders**, Order value, Order rate. The share sits next to the counts it is computed from. The order rate (orders per visit) stays last, apart from it, so staff do not mistake one rate for the other.
+The column order becomes: Source, Medium, Visits, Carts, Orders, Order value, **Order share**, Order rate (user decision). The two percentage columns sit side by side at the end. Their labels (see Wording) and their decimals (two for the share, one for the order rate) tell them apart.
 
-### Reuse the existing percentage format
+### Show the share with two decimals
 
-The column formats with `formatOrderRate()` (one decimal, "42.0%"), with the placeholder "—" when there is no share, like the order rate column. No new helper and no rename: the helper already formats any value from 0 to 1.
+The column shows the share with two decimals ("33.33%") (user decision), with the placeholder "—" when there is no share, like the order rate column. `formatOrderRate()` gets an optional `int $decimals = 1` parameter, and the share column passes 2. The order rate column and the stats call it as before, so they keep one decimal.
+
+- Alternative: a separate `formatOrderShare()` helper. It repeats the formatting for one argument. Rejected.
+- Alternative: two decimals for every rate. The user chose two decimals for the share only, so the order rate column and the stats keep one. Rejected.
 
 ### Wording that cannot be confused with the order rate
 
 | Locale | Order rate (existing) | Share of orders (new) |
 | --- | --- | --- |
-| en | Order rate | Share of orders |
-| hu | Rendelési arány | Részesedés a rendelésekből |
-| ro | Rată de comandă | Pondere în comenzi |
+| en | Order rate | Order share |
+| hu | Rendelési arány | Rendelési részarány |
+| ro | Rată de comandă | Pondere comenzi |
 
-In Hungarian, "Rendelések aránya" would read almost like the existing "Rendelési arány", so the label uses "részesedés" (share) instead.
+In Hungarian, "Rendelési arány" is already the order rate's label, and "Rendelések aránya" would read almost like it. The label uses "részarány" (a part's proportion of the whole) instead (user decision): it keeps "arány" but names a part of the total. The English and Romanian labels are shortened to match.
 
 ## Risks / Trade-offs
 
 - [A shop with many orders without a source, such as orders created in the admin or placed before recording was switched on, gets a large Unknown share, and the source shares look smaller] → The unknown row shows its own share, so the gap is visible instead of hidden. The shares stay true to the "Orders" stat.
-- [Shares rounded to one decimal can add up to 99.9% or 100.1%] → Accepted. The spec allows rounding, and an adjustment such as largest remainder would make a row's share differ from its own orders divided by the total.
+- [Shares rounded to two decimals can add up to 99.99% or 100.01%] → Accepted. The spec allows rounding, and an adjustment such as largest remainder would make a row's share differ from its own orders divided by the total.
+- [The share and the order rate are now adjacent percentage columns, so staff could read one for the other] → Different labels and different decimals.
 - [Adding a key changes the shape of `funnel()` rows] → Its only consumers are in this package. The one test that compares a whole row with `toBe()` gets the new key.
 
 ## Migration Plan

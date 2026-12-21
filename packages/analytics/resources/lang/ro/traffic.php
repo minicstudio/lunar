@@ -47,7 +47,7 @@ return [
         'visits' => 'Vizite',
         'carts' => 'Coșuri',
         'orders' => 'Comenzi',
-        'order_share' => 'Pondere în comenzi',
+        'order_share' => 'Pondere comenzi',
         'order_value' => 'Valoare comenzi',
         'order_rate' => 'Rată de comandă',
         'landing_path' => 'Pagină de destinație',

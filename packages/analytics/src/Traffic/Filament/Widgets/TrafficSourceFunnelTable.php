@@ -9,9 +9,9 @@ use Lunar\Analytics\Traffic\Filament\Widgets\Concerns\InteractsWithTrafficReport
 use Lunar\Analytics\Traffic\Support\TrafficSourceLabel;
 
 /**
- * Per source and medium: visits, carts, orders, share of orders, order value
- * and order rate. Sources and mediums are named as on the order badge. Orders
- * without a source are the unknown row, last.
+ * Per source and medium: visits, carts, orders, order value, order share (two
+ * decimals) and order rate. Sources and mediums are named as on the order
+ * badge. Orders without a source are the unknown row, last.
  */
 class TrafficSourceFunnelTable extends TableWidget
 {
@@ -60,14 +60,14 @@ class TrafficSourceFunnelTable extends TableWidget
                     ->label(__('lunarpanel.analytics::traffic.columns.orders'))
                     ->numeric()
                     ->alignEnd(),
-                TextColumn::make('order_share')
-                    ->label(__('lunarpanel.analytics::traffic.columns.order_share'))
-                    ->formatStateUsing(fn ($state): ?string => $this->formatOrderRate($state === null ? null : (float) $state))
-                    ->placeholder('—')
-                    ->alignEnd(),
                 TextColumn::make('order_value')
                     ->label(__('lunarpanel.analytics::traffic.columns.order_value'))
                     ->formatStateUsing(fn ($state): string => $this->formatOrderValue((int) $state))
+                    ->alignEnd(),
+                TextColumn::make('order_share')
+                    ->label(__('lunarpanel.analytics::traffic.columns.order_share'))
+                    ->formatStateUsing(fn ($state): ?string => $this->formatOrderRate($state === null ? null : (float) $state, 2))
+                    ->placeholder('—')
                     ->alignEnd(),
                 TextColumn::make('order_rate')
                     ->label(__('lunarpanel.analytics::traffic.columns.order_rate'))

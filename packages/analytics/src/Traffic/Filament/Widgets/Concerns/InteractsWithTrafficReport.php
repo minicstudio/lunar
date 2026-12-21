@@ -61,10 +61,11 @@ trait InteractsWithTrafficReport
     }
 
     /**
-     * Format an order rate (0–1) as a percentage, or null without a rate.
+     * Format an order rate (0–1) as a percentage with the given decimals, or
+     * null without a rate.
      */
-    protected function formatOrderRate(?float $rate): ?string
+    protected function formatOrderRate(?float $rate, int $decimals = 1): ?string
     {
-        return $rate === null ? null : number_format($rate * 100, 1).'%';
+        return $rate === null ? null : number_format($rate * 100, $decimals).'%';
     }
 }
